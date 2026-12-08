@@ -1,9 +1,18 @@
 <template>
-  <div class="language-switcher">
+  <div
+    ref="rootRef"
+    class="language-switcher"
+    @keydown="onKeydown"
+    @focusout="onFocusout"
+  >
     <button
+      ref="triggerRef"
+      type="button"
       class="language-button"
-      @click="toggleDropdown"
-      @blur="handleBlur"
+      :aria-expanded="isOpen ? 'true' : 'false'"
+      aria-controls="language-popover"
+      :aria-label="t('language.buttonLabel', { name: localeName })"
+      @click="toggle"
     >
       <svg
         width="20"
@@ -11,6 +20,8 @@
         viewBox="0 0 20 20"
         fill="none"
         class="globe-icon"
+        aria-hidden="true"
+        focusable="false"
       >
         <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
         <path d="M3 10H17" stroke="currentColor" stroke-width="1.5"/>
@@ -20,23 +31,34 @@
       <span class="language-label">{{ localeName }}</span>
       <svg
         class="chevron"
-        :class="{ 'chevron-open': isDropdownOpen }"
+        :class="{ 'chevron-open': isOpen }"
         width="16"
         height="16"
         viewBox="0 0 16 16"
         fill="none"
+        aria-hidden="true"
+        focusable="false"
       >
         <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
 
-    <div v-if="isDropdownOpen" class="dropdown-menu">
+    <div
+      v-show="isOpen"
+      id="language-popover"
+      class="dropdown-menu"
+      role="group"
+      :aria-label="t('language.selectLanguage')"
+    >
       <button
         v-for="locale in availableLocales"
         :key="locale"
+        type="button"
         class="dropdown-item"
         :class="{ active: currentLocale === locale }"
-        @mousedown.prevent="selectLanguage(locale)"
+        :lang="locale"
+        :aria-current="currentLocale === locale ? 'true' : undefined"
+        @click="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
         <svg
@@ -46,6 +68,8 @@
           viewBox="0 0 18 18"
           fill="none"
           class="check-icon"
+          aria-hidden="true"
+          focusable="false"
         >
           <path d="M4 9L7.5 12.5L14 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -57,34 +81,26 @@
 <script setup>
 import { ref } from 'vue'
 import { useI18n } from '../composables/useI18n'
+import { usePopover } from '../composables/usePopover'
 
-const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
+const { t, currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
-const isDropdownOpen = ref(false)
+const rootRef = ref(null)
+const triggerRef = ref(null)
+const { isOpen, toggle, close, onKeydown, onFocusout } = usePopover(rootRef, triggerRef)
 
+// Each language is named in its own language (endonym), so it stays
+// recognisable whatever the current UI language is.
 const languageNames = {
   en: 'English',
   ja: '日本語'
 }
 
-const getLanguageName = (locale) => {
-  return languageNames[locale] || locale
-}
-
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value
-}
-
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
-    isDropdownOpen.value = false
-  }, 200)
-}
+const getLanguageName = (locale) => languageNames[locale] || locale
 
 const selectLanguage = (locale) => {
   setLocale(locale)
-  isDropdownOpen.value = false
+  close({ returnFocus: true })
 }
 </script>
 
@@ -172,6 +188,11 @@ const selectLanguage = (locale) => {
   color: #2563eb;
 }
 
+.dropdown-item:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
 .language-name {
   flex: 1;
 }
@@ -179,5 +200,16 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+/* Below 640px the trigger shows only its icon; the name stays in the
+   accessible name through aria-label. */
+@media (max-width: 640px) {
+  .language-label {
+    display: none;
+  }
+
+  .language-button {
+    padding: 0.375rem 0.5rem;
+  }
 }
 </style>

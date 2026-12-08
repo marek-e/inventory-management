@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 
 import mock_data
+from main import MAX_RESTOCK_BUDGET
 
 
 @pytest.fixture(autouse=True)
@@ -62,7 +63,7 @@ class TestRestockRecommendations:
 
     def test_items_never_include_shrinking_demand(self, client):
         """Test that items whose demand is not growing are never recommended."""
-        data = client.get("/api/restocking/recommendations?budget=1000000").json()
+        data = client.get(f"/api/restocking/recommendations?budget={MAX_RESTOCK_BUDGET}").json()
         for item in data["items"]:
             assert item["forecasted_demand"] > item["current_demand"]
 
@@ -75,7 +76,7 @@ class TestRestockRecommendations:
 
     def test_increasing_trend_prioritised(self, client):
         """Test that increasing-trend items come before stable ones."""
-        data = client.get("/api/restocking/recommendations?budget=1000000").json()
+        data = client.get(f"/api/restocking/recommendations?budget={MAX_RESTOCK_BUDGET}").json()
         trends = [i["trend"] for i in data["items"]]
         assert trends == sorted(trends, key=lambda t: {"increasing": 0, "stable": 1}.get(t, 2))
 
@@ -108,7 +109,7 @@ class TestRestockRecommendations:
         widget = next(f for f in mock_data.demand_forecasts if f["item_sku"] == "WDG-001")
         monkeypatch.setitem(widget, "unit_cost", 0)
 
-        response = client.get("/api/restocking/recommendations?budget=1000000")
+        response = client.get(f"/api/restocking/recommendations?budget={MAX_RESTOCK_BUDGET}")
         assert response.status_code == 200
         assert "WDG-001" not in [i["sku"] for i in response.json()["items"]]
 
@@ -137,7 +138,7 @@ class TestRestockOrders:
         demand = {d["item_sku"]: d for d in client.get("/api/demand").json()}
         payload = {
             "items": [{"sku": "WDG-001", "quantity": 10}, {"sku": "CTL-330", "quantity": 1}],
-            "budget": 10000,
+            "budget": MAX_RESTOCK_BUDGET,
         }
         response = client.post("/api/restock-orders", json=payload)
         assert response.status_code == 201

@@ -5,63 +5,30 @@
       <p>{{ t('demand.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <div v-if="loading && loaded" class="refresh-indicator" role="status">{{ t('common.loading') }}</div>
+
+    <div v-if="error" class="error error-block" role="alert">
+      <span>{{ t(error.key, error.params) }}</span>
+      <button type="button" class="retry-button" @click="loadForecasts">{{ t('common.retry') }}</button>
+    </div>
+    <div v-else-if="!loaded" class="loading" role="status">{{ t('common.loading') }}</div>
+    <div v-else class="view-content" :class="{ refreshing: loading }" :aria-busy="loading ? 'true' : 'false'">
       <div class="demand-trend-cards">
-        <div class="trend-card increasing-card">
+        <div v-for="card in trendCards" :key="card.trend" :class="['trend-card', `${card.trend}-card`]">
           <div class="trend-header">
-            <div class="trend-icon">↑</div>
+            <div class="trend-icon" aria-hidden="true">{{ card.icon }}</div>
             <div>
-              <div class="trend-label">{{ t('demand.increasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('increasing').length }) }}</div>
+              <div class="trend-label">{{ t(card.labelKey) }}</div>
+              <div class="trend-count">{{ t('demand.itemsCount', { count: card.rows.length }) }}</div>
             </div>
           </div>
           <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('increasing').slice(0, 5)" :key="item.id" class="trend-item">
-              <span class="item-name">{{ item.item_name }}</span>
-              <span class="item-change">{{ getChangePercent(item) }}%</span>
+            <div v-for="row in card.rows.slice(0, 5)" :key="row.forecast.id" class="trend-item">
+              <span class="item-name">{{ row.name }}</span>
+              <span :class="['item-change', row.changeClass]">{{ row.changeText }}</span>
             </div>
-            <div v-if="getForecastsByTrend('increasing').length > 5" class="more-items">
-              +{{ getForecastsByTrend('increasing').length - 5 }} {{ t('demand.more') }}
-            </div>
-          </div>
-        </div>
-
-        <div class="trend-card stable-card">
-          <div class="trend-header">
-            <div class="trend-icon">→</div>
-            <div>
-              <div class="trend-label">{{ t('demand.stableDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('stable').length }) }}</div>
-            </div>
-          </div>
-          <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('stable').slice(0, 5)" :key="item.id" class="trend-item">
-              <span class="item-name">{{ item.item_name }}</span>
-              <span class="item-change neutral">{{ getChangePercent(item) }}%</span>
-            </div>
-            <div v-if="getForecastsByTrend('stable').length > 5" class="more-items">
-              +{{ getForecastsByTrend('stable').length - 5 }} {{ t('demand.more') }}
-            </div>
-          </div>
-        </div>
-
-        <div class="trend-card decreasing-card">
-          <div class="trend-header">
-            <div class="trend-icon">↓</div>
-            <div>
-              <div class="trend-label">{{ t('demand.decreasingDemand') }}</div>
-              <div class="trend-count">{{ t('demand.itemsCount', { count: getForecastsByTrend('decreasing').length }) }}</div>
-            </div>
-          </div>
-          <div class="trend-items">
-            <div v-for="item in getForecastsByTrend('decreasing').slice(0, 5)" :key="item.id" class="trend-item">
-              <span class="item-name">{{ item.item_name }}</span>
-              <span class="item-change">{{ getChangePercent(item) }}%</span>
-            </div>
-            <div v-if="getForecastsByTrend('decreasing').length > 5" class="more-items">
-              +{{ getForecastsByTrend('decreasing').length - 5 }} {{ t('demand.more') }}
+            <div v-if="card.rows.length > 5" class="more-items">
+              {{ t('demand.moreCount', { count: card.rows.length - 5 }) }}
             </div>
           </div>
         </div>
@@ -85,22 +52,23 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="forecast in forecasts" :key="forecast.id">
-                <td><strong>{{ forecast.item_sku }}</strong></td>
-                <td>{{ forecast.item_name }}</td>
-                <td>{{ forecast.current_demand }}</td>
-                <td><strong>{{ forecast.forecasted_demand }}</strong></td>
+              <tr v-if="rows.length === 0">
+                <td colspan="7" class="empty-cell">{{ t('demand.empty') }}</td>
+              </tr>
+              <tr v-for="row in rows" :key="row.forecast.id">
+                <td><strong>{{ row.forecast.item_sku }}</strong></td>
+                <td>{{ row.name }}</td>
+                <td>{{ row.forecast.current_demand }}</td>
+                <td><strong>{{ row.forecast.forecasted_demand }}</strong></td>
                 <td>
-                  <span :style="{ color: getChangeColor(forecast) }">
-                    {{ getChangePercent(forecast) }}%
-                  </span>
+                  <span :class="['change-value', row.changeClass]">{{ row.changeText }}</span>
                 </td>
                 <td>
-                  <span :class="['badge', forecast.trend]">
-                    {{ t(`trends.${forecast.trend}`) }}
+                  <span :class="['badge', row.forecast.trend]">
+                    {{ t(`trends.${row.forecast.trend}`) }}
                   </span>
                 </td>
-                <td>{{ translatePeriod(forecast.period) }}</td>
+                <td>{{ row.period }}</td>
               </tr>
             </tbody>
           </table>
@@ -111,122 +79,187 @@
 </template>
 
 <script>
-import { ref, onMounted, watch, computed } from 'vue'
-import { api } from '../api'
+import { ref, shallowRef, onMounted, onBeforeUnmount, watch, computed } from 'vue'
+import { api, describeApiError, isAbortError } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+
+const TRENDS = [
+  { trend: 'increasing', icon: '↑', labelKey: 'demand.increasingDemand' },
+  { trend: 'stable', icon: '→', labelKey: 'demand.stableDemand' },
+  { trend: 'decreasing', icon: '↓', labelKey: 'demand.decreasingDemand' }
+]
+
+// "Next 30 days" / "Next 3 months" from the API
+const PERIOD_PATTERN = /^next\s+(\d+)\s+(day|month)s?$/i
 
 export default {
   name: 'Demand',
   setup() {
-    const { t } = useI18n()
-    const loading = ref(true)
-    const error = ref(null)
-    const allForecasts = ref([])
-    const inventoryItems = ref([])
+    const { t, translateProductName } = useI18n()
 
-    // Use shared filters
+    const loaded = ref(false)
+    const loading = ref(false)
+    const error = ref(null)
+    // Forecasts don't depend on the filters, so they are fetched once
+    const allForecasts = shallowRef(null)
+    // SKUs matching the location/category filters; null when no filter is active
+    const validSkus = shallowRef(null)
+
     const { selectedLocation, selectedCategory, getCurrentFilters } = useFilters()
 
-    // Filter forecasts based on inventory filters
-    const forecasts = computed(() => {
-      if (selectedLocation.value === 'all' && selectedCategory.value === 'all') {
-        return allForecasts.value
-      }
+    const notAvailable = computed(() => t('common.notAvailable'))
 
-      // Get SKUs of items that match the filters
-      const validSkus = new Set(inventoryItems.value.map(item => item.sku))
-      return allForecasts.value.filter(f => validSkus.has(f.item_sku))
+    const translatePeriod = (period) => {
+      const match = PERIOD_PATTERN.exec(period || '')
+      if (!match) return period || notAvailable.value
+      const count = Number(match[1])
+      return match[2].toLowerCase() === 'day'
+        ? t('demand.periodNextDays', { count })
+        : t('demand.periodNextMonths', { count })
+    }
+
+    // Everything the template shows per forecast, computed once per data/locale change
+    const rows = computed(() => {
+      const forecasts = allForecasts.value || []
+      const skus = validSkus.value
+      return forecasts
+        .filter(f => !skus || skus.has(f.item_sku))
+        .map(forecast => {
+          const delta = forecast.forecasted_demand - forecast.current_demand
+          const pct = forecast.current_demand ? (delta / forecast.current_demand) * 100 : null
+          let changeText = notAvailable.value
+          let changeClass = 'change-flat'
+          if (pct !== null) {
+            const fixed = pct.toFixed(1)
+            changeText = `${pct > 0 ? '+' : ''}${fixed}%`
+            // Within +/-2% counts as stable
+            if (Math.abs(pct) > 2) changeClass = delta > 0 ? 'change-up' : 'change-down'
+          }
+          return {
+            forecast,
+            name: translateProductName(forecast.item_name),
+            changeText,
+            changeClass,
+            period: translatePeriod(forecast.period)
+          }
+        })
     })
 
+    const trendCards = computed(() => {
+      const groups = { increasing: [], stable: [], decreasing: [] }
+      for (const row of rows.value) groups[row.forecast.trend]?.push(row)
+      return TRENDS.map(card => ({ ...card, rows: groups[card.trend] }))
+    })
+
+    let controller = null
+
     const loadForecasts = async () => {
+      controller?.abort()
+      const current = new AbortController()
+      controller = current
+      const { signal } = current
+
+      loading.value = true
+      error.value = null
       try {
-        loading.value = true
         const filters = getCurrentFilters()
-
+        const filtered = filters.warehouse !== 'all' || filters.category !== 'all'
         const [forecastsData, inventoryData] = await Promise.all([
-          api.getDemandForecasts(),
-          api.getInventory({
-            warehouse: filters.warehouse,
-            category: filters.category
-          })
+          allForecasts.value ? null : api.getDemandForecasts({ signal }),
+          filtered
+            ? api.getInventory({ warehouse: filters.warehouse, category: filters.category }, { signal })
+            : null
         ])
-
-        allForecasts.value = forecastsData
-        inventoryItems.value = inventoryData
+        if (signal.aborted) return
+        if (forecastsData) allForecasts.value = forecastsData
+        validSkus.value = inventoryData ? new Set(inventoryData.map(item => item.sku)) : null
+        loaded.value = true
       } catch (err) {
-        error.value = 'Failed to load demand forecasts: ' + err.message
+        if (isAbortError(err) || signal.aborted) return
+        console.error('Failed to load demand forecasts:', err)
+        error.value = describeApiError(err)
       } finally {
-        loading.value = false
+        if (controller === current) {
+          loading.value = false
+          controller = null
+        }
       }
     }
 
-    // Watch for filter changes and reload data
     watch([selectedLocation, selectedCategory], () => {
       loadForecasts()
     })
 
-    const getForecastsByTrend = (trend) => {
-      return forecasts.value.filter(f => f.trend === trend)
-    }
-
-    const getChangePercent = (forecast) => {
-      const change = ((forecast.forecasted_demand - forecast.current_demand) / forecast.current_demand * 100).toFixed(1)
-      return change > 0 ? `+${change}` : change
-    }
-
-    const getChangeColor = (forecast) => {
-      const change = forecast.forecasted_demand - forecast.current_demand
-      const changePercent = Math.abs((change / forecast.current_demand) * 100)
-
-      // If change is within ±2%, consider it stable and show blue
-      if (changePercent <= 2) {
-        return '#3b82f6' // Blue for stable
-      }
-
-      if (change > 0) return '#10b981' // Green for increasing
-      if (change < 0) return '#ef4444' // Red for decreasing
-      return '#3b82f6' // Blue for no change
-    }
-
-    const translatePeriod = (period) => {
-      // Period values like "Next 3 months", "Q1 2025", "30 days", etc.
-      const { currentLocale } = useI18n()
-      if (currentLocale.value === 'ja') {
-        return period
-          .replace(/Next\s+/i, '次の')
-          .replace(/\s+months/i, 'か月')
-          .replace(/\s+month/i, 'か月')
-          .replace(/\s+days/i, '日間')
-          .replace(/\s+day/i, '日')
-          .replace('Q1', '第1四半期')
-          .replace('Q2', '第2四半期')
-          .replace('Q3', '第3四半期')
-          .replace('Q4', '第4四半期')
-      }
-      return period
-    }
-
     onMounted(loadForecasts)
+    onBeforeUnmount(() => controller?.abort())
 
     return {
       t,
+      loaded,
       loading,
       error,
-      forecasts,
-      getForecastsByTrend,
-      getChangePercent,
-      getChangeColor,
-      translatePeriod
+      rows,
+      trendCards,
+      loadForecasts
     }
   }
 }
 </script>
 
 <style scoped>
+.demand {
+  position: relative;
+}
+
+.view-content {
+  transition: opacity 0.15s ease;
+}
+
+.view-content.refreshing {
+  opacity: 0.6;
+}
+
+.refresh-indicator {
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.error-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.retry-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retry-button:hover {
+  background: #f1f5f9;
+}
+
+.empty-cell {
+  text-align: center;
+  color: #64748b;
+  padding: 2rem;
+}
+
 .demand-trend-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -278,17 +311,17 @@ export default {
 
 .increasing-card .trend-icon {
   background: #d1fae5;
-  color: #059669;
+  color: #047857;
 }
 
 .stable-card .trend-icon {
   background: #dbeafe;
-  color: #2563eb;
+  color: #1d4ed8;
 }
 
 .decreasing-card .trend-icon {
   background: #fee2e2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .trend-label {
@@ -343,20 +376,21 @@ export default {
   flex-shrink: 0;
 }
 
-.increasing-card .item-change {
-  color: #059669;
+.change-value {
+  font-weight: 600;
 }
 
-.stable-card .item-change {
-  color: #3b82f6;
+/* Text colors meet 4.5:1 on white and on #f8fafc; the sign carries the meaning too */
+.change-up {
+  color: #047857;
 }
 
-.decreasing-card .item-change {
-  color: #dc2626;
+.change-down {
+  color: #b91c1c;
 }
 
-.item-change.neutral {
-  color: #64748b;
+.change-flat {
+  color: #1d4ed8;
 }
 
 .more-items {
@@ -365,5 +399,13 @@ export default {
   font-style: italic;
   text-align: center;
   padding: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-content,
+  .trend-card,
+  .trend-item {
+    transition: none;
+  }
 }
 </style>

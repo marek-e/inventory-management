@@ -1,29 +1,24 @@
 <template>
-  <div class="filters-bar">
+  <section
+    v-if="visibleFilters.length"
+    class="filters-bar"
+    :aria-label="t('filters.title')"
+  >
     <div class="filters-container">
       <div class="filters-grid">
-        <div class="filter-group">
-          <label>{{ t('filters.timePeriod') }}</label>
-          <select v-model="selectedPeriod" class="filter-select">
+        <div v-if="shows('period')" class="filter-group">
+          <label for="filter-period">{{ t('filters.timePeriod') }}</label>
+          <select id="filter-period" v-model="selectedPeriod" class="filter-select">
             <option value="all">{{ t('filters.allMonths') }}</option>
-            <option value="2025-01">{{ t('months.january') }}</option>
-            <option value="2025-02">{{ t('months.february') }}</option>
-            <option value="2025-03">{{ t('months.march') }}</option>
-            <option value="2025-04">{{ t('months.april') }}</option>
-            <option value="2025-05">{{ t('months.may') }}</option>
-            <option value="2025-06">{{ t('months.june') }}</option>
-            <option value="2025-07">{{ t('months.july') }}</option>
-            <option value="2025-08">{{ t('months.august') }}</option>
-            <option value="2025-09">{{ t('months.september') }}</option>
-            <option value="2025-10">{{ t('months.october') }}</option>
-            <option value="2025-11">{{ t('months.november') }}</option>
-            <option value="2025-12">{{ t('months.december') }}</option>
+            <option v-for="month in months" :key="month.value" :value="month.value">
+              {{ t(month.labelKey) }}
+            </option>
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.location') }}</label>
-          <select v-model="selectedLocation" class="filter-select">
+        <div v-if="shows('location')" class="filter-group">
+          <label for="filter-location">{{ t('filters.location') }}</label>
+          <select id="filter-location" v-model="selectedLocation" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="San Francisco">{{ t('warehouses.sanFrancisco') }}</option>
             <option value="London">{{ t('warehouses.london') }}</option>
@@ -31,9 +26,9 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.category') }}</label>
-          <select v-model="selectedCategory" class="filter-select">
+        <div v-if="shows('category')" class="filter-group">
+          <label for="filter-category">{{ t('filters.category') }}</label>
+          <select id="filter-category" v-model="selectedCategory" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="circuit boards">{{ t('categories.circuitBoards') }}</option>
             <option value="sensors">{{ t('categories.sensors') }}</option>
@@ -43,9 +38,9 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.orderStatus') }}</label>
-          <select v-model="selectedStatus" class="filter-select">
+        <div v-if="shows('status')" class="filter-group">
+          <label for="filter-status">{{ t('filters.orderStatus') }}</label>
+          <select id="filter-status" v-model="selectedStatus" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="delivered">{{ t('status.delivered') }}</option>
             <option value="shipped">{{ t('status.shipped') }}</option>
@@ -56,45 +51,75 @@
       </div>
 
       <button
+        type="button"
         class="reset-filters-btn"
-        @click="resetFilters"
-        :disabled="!hasActiveFilters"
-        title="Reset all filters"
+        :disabled="!hasVisibleActive"
+        :aria-label="t('filters.reset')"
+        :title="t('filters.reset')"
+        @click="resetVisible"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
           <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
         </svg>
       </button>
     </div>
-  </div>
+  </section>
 </template>
 
 <script>
-import { useFilters } from '../composables/useFilters'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { useFilters, FILTER_KEYS } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+
+const MONTH_KEYS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december'
+]
+const months = MONTH_KEYS.map((name, index) => ({
+  value: `2025-${String(index + 1).padStart(2, '0')}`,
+  labelKey: `months.${name}`
+}))
 
 export default {
   name: 'FilterBar',
   setup() {
+    const route = useRoute()
     const {
       selectedPeriod,
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
+      isAnyActive,
       resetFilters
     } = useFilters()
 
     const { t } = useI18n()
 
+    // Only the filters the current view reads (route meta.filters, see main.js).
+    const visibleFilters = computed(() => {
+      const list = route.meta && route.meta.filters
+      return Array.isArray(list) ? list.filter(key => FILTER_KEYS.includes(key)) : []
+    })
+
+    const shows = (key) => visibleFilters.value.includes(key)
+
+    // Reset acts on what the user can see: a hidden filter that another page
+    // uses is left alone and stays visible on that page.
+    const hasVisibleActive = computed(() => isAnyActive(visibleFilters.value))
+    const resetVisible = () => resetFilters(visibleFilters.value)
+
     return {
       t,
+      months,
       selectedPeriod,
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
-      resetFilters
+      visibleFilters,
+      shows,
+      hasVisibleActive,
+      resetVisible
     }
   }
 }
@@ -105,15 +130,12 @@ export default {
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
   padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
 }
 
 .filters-container {
   max-width: 1600px;
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 1.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -121,15 +143,18 @@ export default {
 
 .filters-grid {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   flex: 1;
+  min-width: 0;
 }
 
 .filter-group {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .filter-group label {
@@ -144,12 +169,14 @@ export default {
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   font-size: 0.813rem;
+  font-family: inherit;
   color: #0f172a;
   background: white;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color 0.2s;
   font-weight: 500;
   min-width: 140px;
+  max-width: 100%;
 }
 
 .filter-select:hover {
@@ -157,9 +184,7 @@ export default {
 }
 
 .filter-select:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #2563eb;
 }
 
 .reset-filters-btn {
@@ -183,12 +208,43 @@ export default {
 }
 
 .reset-filters-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .reset-filters-btn svg {
   width: 18px;
   height: 18px;
+}
+
+@media (max-width: 1024px) {
+  .filters-container {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .filters-container {
+    padding: 0 1rem;
+    align-items: flex-end;
+  }
+
+  /* Two columns of stacked label + select; the reset button sits at the end. */
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .filter-select {
+    min-width: 0;
+    width: 100%;
+  }
 }
 </style>

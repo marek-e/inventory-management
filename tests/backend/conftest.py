@@ -11,14 +11,30 @@ from fastapi.testclient import TestClient
 server_path = Path(__file__).parent.parent.parent / "server"
 sys.path.insert(0, str(server_path))
 
-from main import app
+from main import Settings, create_app
 
 
 @pytest.fixture
 def client():
-    """Create a test client for the FastAPI application."""
-    with TestClient(app) as test_client:
+    """Test client for an app with default settings (no API token), independent of the shell env."""
+    with TestClient(create_app(Settings())) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def make_client():
+    """Factory for test clients with custom settings, e.g. make_client(api_token="secret")."""
+    clients = []
+
+    def _make(**overrides):
+        test_client = TestClient(create_app(Settings(**overrides)))
+        test_client.__enter__()
+        clients.append(test_client)
+        return test_client
+
+    yield _make
+    for test_client in clients:
+        test_client.__exit__(None, None, None)
 
 
 @pytest.fixture
