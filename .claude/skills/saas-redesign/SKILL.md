@@ -16,7 +16,7 @@ Paths:
 
 ## Ground rules
 
-- **Design source of truth**: `DESIGN.md` at ROOT (layout, component patterns, token names) and `client/src/styles/tokens.css` (values). Where a `DESIGN.md` written before this run contradicts this skill, `DESIGN.md` wins.
+- **Design source of truth**: `DESIGN.md` at ROOT (layout, component patterns, token names) and `client/src/styles/tokens.css` (values), both versioned in the repo. Where `DESIGN.md` and this skill disagree, `DESIGN.md` wins. A new token or pattern goes into those files, never only into a component.
 - **Styles and markup only**: change `<template>`, `<style>`, route `meta`, locale files, and the new files named below. Script logic in views, `client/src/api.js`, the existing composables and `server/` stays identical. The only script changes allowed:
   - imports and calls of the new composables (`useTheme`, `useSidebar`, `useModalDismiss`), plus the refs those calls need
   - `App.vue` imports and component registration
@@ -78,8 +78,8 @@ View phases are independent of each other. You may delegate all `view-*` edits i
 
 ## Phase `foundations`
 
-1. **`DESIGN.md`**: if it is missing, create it from `SKILL_DIR/references/DESIGN.template.md`, folding in the design rules from `CLAUDE.md` or any similarly named design file at ROOT. If it exists, add the template's missing sections and keep its existing rules.
-2. **Tokens**: copy `SKILL_DIR/references/tokens.css` to `client/src/styles/tokens.css`, applying any values `DESIGN.md` prescribes. Import it first in `client/src/main.js`.
+1. **`DESIGN.md`**: read it in full; every later phase builds what it describes. If it is missing, stop and tell the user: it is the spec this skill implements.
+2. **Tokens**: import `client/src/styles/tokens.css` first in `client/src/main.js`. If the file is missing, stop and tell the user.
 3. **`client/index.html`**: add to `<head>`:
    - preconnects to `fonts.googleapis.com` and `fonts.gstatic.com` (crossorigin)
    - the stylesheet `https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap`
@@ -163,7 +163,7 @@ The completion greps must come back clean for each file.
 
 ## Phase `final`
 
-1. **Dark-ready**: set `DARK_READY = true` in `client/index.html` and in `useTheme.js`.
+1. **Dark-ready**: set `DARK_READY = true` in `client/index.html` and in `useTheme.js`, and delete the "Status: target design" note at the top of `DESIGN.md`.
 2. **Sweep**: run the completion greps across `client/src`, excluding `styles/tokens.css` and unrouted views. Fix what they find.
 3. **Review**:
    - Write `git diff <base>..HEAD -- client DESIGN.md` to `SCRATCH/final-review.diff`, where `<base>` is the parent of the `foundations` commit.
