@@ -361,6 +361,12 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1024px) {
+  /* The drawer and scrim are fixed here; drop the shell from the app grid so it
+     doesn't claim an empty row above the content column. */
+  .sidebar-shell {
+    display: contents;
+  }
+
   .sidebar,
   .sidebar.collapsed {
     position: fixed;
