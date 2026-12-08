@@ -156,6 +156,11 @@ tbody tr:hover {
   background: var(--color-surface-hover);
 }
 
+/* Codes, money and locations stay on one line; the table scrolls in its card instead */
+td.nowrap {
+  white-space: nowrap;
+}
+
 /* Badges: every modifier maps to success / warning / danger / info / neutral */
 .badge {
   display: inline-block;
