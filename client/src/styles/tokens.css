@@ -123,6 +123,13 @@
   --avatar-sm: 28px;
   --avatar-lg: 64px;
 
+  /* Dashboard */
+  --chart-donut-size: 200px;      /* Order Health donut */
+  --chart-bar-height: 24px;       /* horizontal bar track thickness */
+  --chart-bar-label-width: 120px; /* label column beside horizontal bars */
+  --legend-dot-size: 10px;        /* chart legend dots and swatches */
+  --progress-height: 6px;         /* KPI and category progress bars */
+
   /* Layout */
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 64px;
