@@ -126,6 +126,7 @@ export default {
     avgOrderValue: '平均注文額',
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
+    itemsCount_one: '{count}件',
     quantity: '数量',
     table: {
       orderNumber: '注文番号',
@@ -222,6 +223,7 @@ export default {
     stableDemand: '需要安定',
     decreasingDemand: '需要減少',
     itemsCount: '{count}件',
+    itemsCount_one: '{count}件',
     more: 'さらに...',
     demandForecasts: '需要予測',
     table: {
@@ -356,6 +358,30 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Purchase orders
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    sku: 'SKU',
+    shortfall: '不足数',
+    units: '{count}個',
+    supplierName: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価 (USD)',
+    expectedDelivery: '納品予定日',
+    notes: '備考',
+    notesPlaceholder: '仕入先への備考（任意）',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    createFailed: '発注書の作成に失敗しました',
+    loadFailed: '発注書の読み込みに失敗しました',
+    poId: '発注書ID',
+    totalCost: '合計金額',
+    status: 'ステータス',
+    createdDate: '作成日',
+    noNotes: 'なし'
   },
 
   // Common

@@ -126,6 +126,7 @@ export default {
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
+    itemsCount_one: '{count} item',
     quantity: 'Qty',
     table: {
       orderNumber: 'Order Number',
@@ -222,6 +223,7 @@ export default {
     stableDemand: 'Stable Demand',
     decreasingDemand: 'Decreasing Demand',
     itemsCount: '{count} items',
+    itemsCount_one: '{count} item',
     more: 'more...',
     demandForecasts: 'Demand Forecasts',
     table: {
@@ -356,6 +358,30 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Purchase orders
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    sku: 'SKU',
+    shortfall: 'Shortfall',
+    units: '{count} units',
+    supplierName: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost (USD)',
+    expectedDelivery: 'Expected Delivery Date',
+    notes: 'Notes',
+    notesPlaceholder: 'Optional notes for the supplier',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    createFailed: 'Failed to create purchase order',
+    loadFailed: 'Failed to load purchase order',
+    poId: 'PO ID',
+    totalCost: 'Total Cost',
+    status: 'Status',
+    createdDate: 'Created',
+    noNotes: 'None'
   },
 
   // Common
