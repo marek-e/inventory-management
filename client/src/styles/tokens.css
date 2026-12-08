@@ -136,6 +136,11 @@
   --chart-stack-width: 60px;      /* max width of a stacked cost bar */
   --table-max-height: 400px;      /* scrolling transactions table */
 
+  /* Restocking */
+  --slider-track-height: 6px;     /* range slider track */
+  --slider-thumb-size: 18px;      /* range slider thumb and input height */
+  --slider-value-width: 110px;    /* budget readout beside the slider */
+
   /* Layout */
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 64px;

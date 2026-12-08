@@ -1,13 +1,10 @@
 <template>
   <div class="restocking">
-    <div class="page-header">
-      <h2>{{ t('restocking.title') }}</h2>
-      <p>{{ t('restocking.description') }}</p>
-    </div>
+    <p class="page-subtitle">{{ t('restocking.description') }}</p>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error && !data" class="error">{{ error }}</div>
-    <div v-else>
+    <template v-else>
       <div class="stats-grid">
         <div class="stat-card info">
           <div class="stat-label">{{ t('restocking.budget') }}</div>
@@ -41,6 +38,7 @@
             :max="sliderMax"
             :step="step"
             v-model.number="budget"
+            :style="{ '--slider-fill': (sliderMax ? (budget / sliderMax) * 100 : 0) + '%' }"
             :disabled="submitting"
             @input="onBudgetInput"
           />
@@ -55,10 +53,10 @@
       </div>
 
       <div class="card">
-        <div class="card-header header-row">
+        <div class="card-header">
           <h3 class="card-title">{{ t('restocking.recommendations') }} ({{ items.length }})</h3>
           <button
-            class="place-order-button"
+            class="btn btn-primary"
             :disabled="items.length === 0 || submitting || orderPlaced"
             @click="placeOrder"
           >
@@ -84,7 +82,7 @@
                 <td colspan="8">{{ t('restocking.empty') }}</td>
               </tr>
               <tr v-for="item in items" :key="item.sku">
-                <td><strong>{{ item.sku }}</strong></td>
+                <td class="nowrap"><strong>{{ item.sku }}</strong></td>
                 <td>{{ translateProductName(item.name) }}</td>
                 <td>
                   <span :class="['badge', item.trend]">{{ t(`trends.${item.trend}`) }}</span>
@@ -94,17 +92,18 @@
                   {{ item.recommended_quantity.toLocaleString() }}
                   <span v-if="!item.fully_funded" class="badge warning">{{ t('restocking.partial') }}</span>
                 </td>
-                <td>{{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</td>
-                <td><strong>{{ formatCurrencyWithDecimals(item.line_total, currentCurrency, 2) }}</strong></td>
-                <td>{{ t('restocking.leadTimeDays', { days: item.lead_time_days }) }}</td>
+                <td class="nowrap">{{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</td>
+                <td class="nowrap"><strong>{{ formatCurrencyWithDecimals(item.line_total, currentCurrency, 2) }}</strong></td>
+                <td class="nowrap">{{ t('restocking.leadTimeDays', { days: item.lead_time_days }) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
+
 
 <script>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
@@ -259,73 +258,163 @@ export default {
 </script>
 
 <style scoped>
+.restocking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/* The page grid supplies the spacing */
+.restocking .stats-grid,
+.restocking .card,
+.restocking .error {
+  margin: 0;
+}
+
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
 .budget-control {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.5rem 1.5rem 1.5rem;
+  gap: var(--space-4);
 }
 
 .budget-label {
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.budget-slider {
-  flex: 1;
-  accent-color: #3b82f6;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .budget-value {
-  min-width: 110px;
+  min-width: var(--slider-value-width);
   text-align: right;
-  font-weight: 600;
-  color: #0f172a;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
-.header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.place-order-button {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 6px;
-  background: #3b82f6;
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 600;
+/* Range slider: filled part = accent, remainder = surface-active */
+.budget-slider {
+  flex: 1;
+  min-width: 0;
+  height: var(--slider-thumb-size);
+  margin: 0;
+  background: transparent;
   cursor: pointer;
-  transition: background 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-.place-order-button:hover:not(:disabled) {
-  background: #2563eb;
+.budget-slider:focus-visible {
+  outline: none;
 }
 
-.place-order-button:disabled {
-  background: #cbd5e1;
+.budget-slider:disabled {
   cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.budget-slider::-webkit-slider-runnable-track {
+  height: var(--slider-track-height);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--color-accent) var(--slider-fill, 0%),
+    var(--color-surface-active) var(--slider-fill, 0%)
+  );
+}
+
+.budget-slider::-moz-range-track {
+  height: var(--slider-track-height);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-active);
+}
+
+.budget-slider::-moz-range-progress {
+  height: var(--slider-track-height);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+
+.budget-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.budget-slider::-moz-range-thumb {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  box-sizing: border-box;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.budget-slider:hover:not(:disabled)::-webkit-slider-thumb {
+  background: var(--color-accent-hover);
+}
+
+.budget-slider:hover:not(:disabled)::-moz-range-thumb {
+  background: var(--color-accent-hover);
+}
+
+.budget-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring);
+}
+
+.budget-slider:focus-visible::-moz-range-thumb {
+  box-shadow: var(--focus-ring);
 }
 
 .success-message {
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #bbf7d0;
-  border-radius: 8px;
-  background: #f0fdf4;
-  color: #166534;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-size: var(--text-base);
 }
 
 .success-message a {
-  margin-left: 0.5rem;
-  font-weight: 600;
-  color: #166534;
+  margin-left: var(--space-2);
+  font-weight: var(--weight-semibold);
+  color: var(--color-success-text);
+}
+
+.success-message a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
 }
 
 td .badge {
-  margin-left: 0.5rem;
+  margin-left: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .budget-control {
+    flex-wrap: wrap;
+  }
+
+  .budget-slider {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .budget-value {
+    margin-left: auto;
+  }
 }
 </style>
