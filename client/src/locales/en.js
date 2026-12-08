@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -106,6 +107,20 @@ export default {
     title: 'Orders',
     description: 'View and manage customer orders',
     allOrders: 'All Orders',
+    submittedOrders: {
+      title: 'Submitted Orders',
+      orderNumber: 'Order Number',
+      items: 'Items',
+      submittedDate: 'Submitted',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      totalCost: 'Total Cost',
+      status: 'Status',
+      statusSubmitted: 'Submitted',
+      leadTimeDays: '{days} days',
+      empty: 'No submitted restocking orders yet',
+      loadError: 'Failed to load submitted orders: '
+    },
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
@@ -127,6 +142,38 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Allocate a budget to restock items with the highest demand gaps',
+    budget: 'Budget',
+    allocated: 'Allocated',
+    remaining: 'Remaining',
+    itemsRecommended: 'Items Recommended',
+    budgetTitle: 'Restocking Budget',
+    budgetLabel: 'Budget',
+    recommendations: 'Recommendations',
+    table: {
+      sku: 'SKU',
+      item: 'Item',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      quantity: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    partial: 'Partial',
+    leadTimeDays: '{days} days',
+    empty: 'No items fit within the selected budget',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted successfully.',
+    viewInOrders: 'View in Orders',
+    loadError: 'Failed to load recommendations: ',
+    outOfDate: 'Recommendations are out of date for this budget. Adjust the budget and try again.'
   },
 
   // Finance/Spending
