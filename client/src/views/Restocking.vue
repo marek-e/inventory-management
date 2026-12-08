@@ -5,8 +5,11 @@
       <p>{{ t('restocking.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error && !data" class="error">{{ error }}</div>
+    <div v-if="loading" class="loading" role="status">{{ t('common.loading') }}</div>
+    <div v-else-if="error && !data" class="error error-block" role="alert">
+      <span>{{ errorText }}</span>
+      <button type="button" class="retry-button" @click="init">{{ t('common.retry') }}</button>
+    </div>
     <div v-else>
       <div class="stats-grid">
         <div class="stat-card info">
@@ -42,14 +45,15 @@
             :step="step"
             v-model.number="budget"
             :disabled="submitting"
+            :aria-valuetext="formatCurrency(budget, currentCurrency)"
             @input="onBudgetInput"
           />
           <span class="budget-value">{{ formatCurrency(budget, currentCurrency) }}</span>
         </div>
       </div>
 
-      <div v-if="error" class="error">{{ error }}</div>
-      <div v-if="successOrder" class="success-message">
+      <div v-if="error" class="error" role="alert">{{ errorText }}</div>
+      <div v-if="successOrder" class="success-message" role="status">
         {{ t('restocking.orderPlaced', { orderNumber: successOrder.order_number }) }}
         <router-link to="/orders">{{ t('restocking.viewInOrders') }}</router-link>
       </div>
@@ -108,7 +112,7 @@
 
 <script>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { api } from '../api'
+import { api, describeApiError } from '../api'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
 
@@ -131,6 +135,14 @@ export default {
     let requestId = 0
     // The in-flight recommendations request, so placeOrder can wait for it
     let pendingFetch = null
+
+    // error holds { key, params?, prefixKey? } so the message follows a language switch
+    const errorText = computed(() => {
+      const e = error.value
+      if (!e) return ''
+      const message = t(e.key, e.params)
+      return e.prefixKey ? `${t(e.prefixKey)} ${message}` : message
+    })
 
     const items = computed(() => (data.value ? data.value.items : []))
     const totalCost = computed(() => (data.value ? data.value.total_cost : 0))
@@ -158,7 +170,8 @@ export default {
           return true
         } catch (err) {
           if (id !== requestId) return false
-          error.value = t('restocking.loadError') + err.message
+          console.error('Failed to load recommendations:', err)
+          error.value = { prefixKey: 'restocking.loadError', ...describeApiError(err) }
           return false
         }
       })()
@@ -182,6 +195,7 @@ export default {
     const init = async () => {
       try {
         loading.value = true
+        error.value = null
         const initial = await api.getRestockRecommendations(0)
         maxBudget.value = initial.max_budget
         budget.value = Math.round((initial.max_budget * 0.5) / step.value) * step.value
@@ -191,7 +205,8 @@ export default {
           budget.value = data.value.budget
         }
       } catch (err) {
-        error.value = t('restocking.loadError') + err.message
+        console.error('Failed to load recommendations:', err)
+        error.value = { prefixKey: 'restocking.loadError', ...describeApiError(err) }
       } finally {
         loading.value = false
       }
@@ -212,7 +227,7 @@ export default {
         }
         if (pendingFetch && !(await pendingFetch)) return
         if (!data.value || data.value.budget !== budget.value) {
-          error.value = t('restocking.outOfDate')
+          error.value = { key: 'restocking.outOfDate' }
           return
         }
         if (items.value.length === 0) return
@@ -223,7 +238,8 @@ export default {
         successOrder.value = order
         orderPlaced.value = true
       } catch (err) {
-        error.value = err.response?.data?.detail || err.message
+        console.error('Failed to place restock order:', err)
+        error.value = { prefixKey: 'restocking.orderError', ...describeApiError(err) }
       } finally {
         submitting.value = false
       }
@@ -240,6 +256,8 @@ export default {
       formatCurrencyWithDecimals,
       loading,
       error,
+      errorText,
+      init,
       data,
       budget,
       maxBudget,
@@ -262,7 +280,8 @@ export default {
 .budget-control {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
   padding: 0.5rem 1.5rem 1.5rem;
 }
 
@@ -272,7 +291,8 @@ export default {
 }
 
 .budget-slider {
-  flex: 1;
+  flex: 1 1 160px;
+  min-width: 0;
   accent-color: #3b82f6;
 }
 
@@ -287,6 +307,8 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .place-order-button {
@@ -327,5 +349,28 @@ export default {
 
 td .badge {
   margin-left: 0.5rem;
+}
+
+.error-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.retry-button {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: white;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.retry-button:hover {
+  background: #f1f5f9;
 }
 </style>

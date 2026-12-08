@@ -17,11 +17,21 @@ const currentCurrency = computed(() => {
 })
 
 export function useI18n() {
-  // A count of 1 uses the `<key>_one` variant when a locale defines it
+  // A count of 1 uses the `<key>_one` variant when the CURRENT locale defines
+  // it. Locales without plural forms (ja) omit `_one`, and must not fall back
+  // to the English singular.
+  const hasOwnKey = (key) => {
+    let value = translations[currentLocale.value]
+    for (const k of key.split('.')) {
+      if (!value || typeof value !== 'object') return false
+      value = value[k]
+    }
+    return typeof value === 'string'
+  }
+
   const t = (key, params = {}) => {
-    if (params.count === 1) {
-      const singular = lookup(`${key}_one`, params)
-      if (singular !== `${key}_one`) return singular
+    if (params.count === 1 && hasOwnKey(`${key}_one`)) {
+      return lookup(`${key}_one`, params)
     }
     return lookup(key, params)
   }

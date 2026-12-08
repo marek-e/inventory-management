@@ -6,21 +6,29 @@ const selectedLocation = ref('all')
 const selectedCategory = ref('all')
 const selectedStatus = ref('all')
 
-export function useFilters() {
-  // Check if any filters are active
-  const hasActiveFilters = computed(() => {
-    return selectedPeriod.value !== 'all' ||
-           selectedLocation.value !== 'all' ||
-           selectedCategory.value !== 'all' ||
-           selectedStatus.value !== 'all'
-  })
+// Filter names used in route `meta.filters` (see main.js), mapped to their state.
+export const FILTER_KEYS = ['period', 'location', 'category', 'status']
+const filterRefs = {
+  period: selectedPeriod,
+  location: selectedLocation,
+  category: selectedCategory,
+  status: selectedStatus
+}
 
-  // Reset all filters to default
-  const resetFilters = () => {
-    selectedPeriod.value = 'all'
-    selectedLocation.value = 'all'
-    selectedCategory.value = 'all'
-    selectedStatus.value = 'all'
+export function useFilters() {
+  // True when any of the given filters (default: all four) is not 'all'.
+  const isAnyActive = (keys = FILTER_KEYS) =>
+    keys.some(key => filterRefs[key] && filterRefs[key].value !== 'all')
+
+  // Check if any filters are active
+  const hasActiveFilters = computed(() => isAnyActive())
+
+  // Reset the given filters (default: all four) to 'all'.
+  const resetFilters = (keys = FILTER_KEYS) => {
+    const list = Array.isArray(keys) ? keys : FILTER_KEYS
+    for (const key of list) {
+      if (filterRefs[key]) filterRefs[key].value = 'all'
+    }
   }
 
   // Get current filters as an object for API calls
@@ -50,6 +58,7 @@ export function useFilters() {
     hasActiveFilters,
 
     // Methods
+    isAnyActive,
     resetFilters,
     getCurrentFilters
   }

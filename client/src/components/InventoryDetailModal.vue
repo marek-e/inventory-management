@@ -1,118 +1,95 @@
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="isOpen && inventoryItem" class="modal-overlay" @click="close">
-        <div class="modal-container" @click.stop>
-          <div class="modal-header">
-            <h3 class="modal-title">Inventory Item Details</h3>
-            <button class="close-button" @click="close">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
-
-          <div class="modal-body">
-            <div class="item-header">
-              <div class="item-icon" :class="getStockIconClass()">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-                  <rect x="8" y="12" width="32" height="28" rx="2" stroke="currentColor" stroke-width="2.5"/>
-                  <path d="M16 8V16M32 8V16M8 20H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                  <path d="M16 28H32M16 34H24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div class="item-title-section">
-                <h4 class="item-name">{{ translateProductName(inventoryItem.name) }}</h4>
-                <div class="item-sku">SKU: {{ inventoryItem.sku }}</div>
-              </div>
-              <span class="stock-badge" :class="getStockStatusClass()">
-                {{ getStockStatus() }}
-              </span>
-            </div>
-
-            <div class="stock-summary">
-              <div class="summary-card primary">
-                <div class="summary-label">Quantity on Hand</div>
-                <div class="summary-value">{{ inventoryItem.quantity_on_hand }} units</div>
-              </div>
-              <div class="summary-card" :class="getSummaryCardClass()">
-                <div class="summary-label">Stock Level</div>
-                <div class="summary-value">{{ stockPercentage }}%</div>
-                <div class="summary-subtitle">vs. reorder point</div>
-              </div>
-            </div>
-
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Category</div>
-                <div class="info-value">{{ inventoryItem.category }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Location</div>
-                <div class="info-value">{{ inventoryItem.location }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Reorder Point</div>
-                <div class="info-value">{{ inventoryItem.reorder_point }} units</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Units Remaining</div>
-                <div class="info-value">
-                  <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? '#ef4444' : '#10b981' }">
-                    {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }} units
-                  </span>
-                </div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Unit Cost</div>
-                <div class="info-value">{{ currencySymbol }}{{ inventoryItem.unit_cost.toFixed(2) }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Total Value</div>
-                <div class="info-value total-value">
-                  {{ currencySymbol }}{{ totalValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) }}
-                </div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Warehouse</div>
-                <div class="info-value">{{ translateWarehouse(inventoryItem.location) }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Status</div>
-                <div class="info-value">
-                  <span :class="['badge', getStockStatusClass()]">
-                    {{ getStockStatus() }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button class="btn-secondary" @click="close">Close</button>
-          </div>
-        </div>
+  <BaseModal :open="isOpen && !!inventoryItem" :title="t('modals.inventory.title')" @close="close">
+    <div class="item-header">
+      <div class="item-icon" :class="`${stockStatus}-icon`" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" focusable="false">
+          <rect x="8" y="12" width="32" height="28" rx="2" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M16 8V16M32 8V16M8 20H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M16 28H32M16 34H24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
       </div>
-    </Transition>
-  </Teleport>
+      <div class="item-title-section">
+        <h3 class="item-name">{{ translateProductName(inventoryItem.name) }}</h3>
+        <div class="item-sku">{{ t('modals.skuLabel', { sku: inventoryItem.sku }) }}</div>
+      </div>
+      <span class="stock-badge" :class="stockStatus">
+        {{ stockStatusLabel }}
+      </span>
+    </div>
+
+    <div class="stock-summary">
+      <div class="summary-card primary">
+        <div class="summary-label">{{ t('modals.inventory.quantityOnHand') }}</div>
+        <div class="summary-value">{{ t('modals.units', { count: inventoryItem.quantity_on_hand }) }}</div>
+      </div>
+      <div class="summary-card" :class="`${stockStatus}-card`">
+        <div class="summary-label">{{ t('modals.inventory.stockLevel') }}</div>
+        <div class="summary-value">{{ stockPercentage }}%</div>
+        <div class="summary-subtitle">{{ t('modals.inventory.vsReorderPoint') }}</div>
+      </div>
+    </div>
+
+    <dl class="info-grid">
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.category') }}</dt>
+        <dd class="info-value">{{ translateCategory(inventoryItem.category) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.warehouse') }}</dt>
+        <dd class="info-value">{{ inventoryItem.warehouse ? translateWarehouse(inventoryItem.warehouse) : t('common.notAvailable') }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.location') }}</dt>
+        <dd class="info-value">{{ inventoryItem.location || t('common.notAvailable') }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.reorderPoint') }}</dt>
+        <dd class="info-value">{{ t('modals.units', { count: inventoryItem.reorder_point }) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.inventory.unitsRemaining') }}</dt>
+        <dd class="info-value">
+          <span :class="unitsAboveReorder <= 0 ? 'text-danger' : 'text-success'">
+            {{ t('modals.units', { count: unitsAboveReorder }) }}
+          </span>
+        </dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.inventory.unitCost') }}</dt>
+        <dd class="info-value">{{ formatCurrencyWithDecimals(inventoryItem.unit_cost, currentCurrency, 2) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.inventory.totalValue') }}</dt>
+        <dd class="info-value total-value">{{ formatCurrencyWithDecimals(totalValue, currentCurrency, 2) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.status') }}</dt>
+        <dd class="info-value">
+          <span :class="['badge', stockStatus]">{{ stockStatusLabel }}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <template #footer>
+      <button type="button" class="btn-secondary" @click="close">{{ t('common.close') }}</button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrencyWithDecimals } from '../utils/currency'
 
-const { currentCurrency, translateProductName, translateWarehouse } = useI18n()
-
-const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
+const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
 
 const props = defineProps({
   isOpen: {
@@ -137,111 +114,42 @@ const stockPercentage = computed(() => {
   return Math.round((props.inventoryItem.quantity_on_hand / props.inventoryItem.reorder_point) * 100)
 })
 
+const unitsAboveReorder = computed(() => {
+  if (!props.inventoryItem) return 0
+  return props.inventoryItem.quantity_on_hand - props.inventoryItem.reorder_point
+})
+
+// 'danger' (low stock) | 'warning' (adequate) | 'success' (in stock)
+const stockStatus = computed(() => {
+  const item = props.inventoryItem
+  if (!item) return 'warning'
+  if (item.quantity_on_hand <= item.reorder_point) return 'danger'
+  if (item.quantity_on_hand <= item.reorder_point * 1.5) return 'warning'
+  return 'success'
+})
+
+const STATUS_KEYS = { danger: 'status.lowStock', warning: 'status.adequate', success: 'status.inStock' }
+const stockStatusLabel = computed(() => t(STATUS_KEYS[stockStatus.value]))
+
+// "Circuit Boards" -> categories.circuitBoards
+const translateCategory = (category) => {
+  if (!category) return ''
+  const words = String(category).split(/\s+/)
+  const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('')
+  const key = `categories.${camel}`
+  const label = t(key)
+  return label === key ? category : label
+}
+
 const close = () => {
   emit('close')
-}
-
-const getStockStatus = () => {
-  if (!props.inventoryItem) return 'Unknown'
-  if (props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point) {
-    return 'Low Stock'
-  } else if (props.inventoryItem.quantity_on_hand <= props.inventoryItem.reorder_point * 1.5) {
-    return 'Adequate'
-  } else {
-    return 'In Stock'
-  }
-}
-
-const getStockStatusClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger'
-  if (status === 'Adequate') return 'warning'
-  return 'success'
-}
-
-const getStockIconClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger-icon'
-  if (status === 'Adequate') return 'warning-icon'
-  return 'success-icon'
-}
-
-const getSummaryCardClass = () => {
-  const status = getStockStatus()
-  if (status === 'Low Stock') return 'danger-card'
-  if (status === 'Adequate') return 'warning-card'
-  return 'success-card'
 }
 </script>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  padding: 1rem;
-}
-
-.modal-container {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
-  max-width: 700px;
-  width: 100%;
-  max-height: 90vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.modal-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
-}
-
-.close-button {
-  background: none;
-  border: none;
-  color: #64748b;
-  cursor: pointer;
-  padding: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  transition: all 0.15s ease;
-}
-
-.close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-}
-
-.modal-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 2rem;
-}
-
 .item-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem;
   padding-bottom: 1.5rem;
@@ -370,6 +278,7 @@ const getSummaryCardClass = () => {
 }
 
 .info-grid {
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
@@ -390,6 +299,8 @@ const getSummaryCardClass = () => {
 }
 
 .info-value {
+  margin: 0;
+  overflow-wrap: anywhere;
   font-size: 0.938rem;
   color: #0f172a;
   font-weight: 500;
@@ -399,14 +310,6 @@ const getSummaryCardClass = () => {
   font-size: 1.125rem;
   color: #2563eb;
   font-weight: 700;
-}
-
-.modal-footer {
-  padding: 1.5rem;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
 }
 
 .btn-secondary {
@@ -427,24 +330,21 @@ const getSummaryCardClass = () => {
   border-color: #cbd5e1;
 }
 
-/* Modal transition animations */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
+.text-danger {
+  color: #b91c1c;
 }
 
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
+.text-success {
+  color: #047857;
 }
 
-.modal-enter-active .modal-container,
-.modal-leave-active .modal-container {
-  transition: transform 0.2s ease;
-}
+@media (max-width: 479px) {
+  .stock-summary {
+    grid-template-columns: 1fr;
+  }
 
-.modal-enter-from .modal-container,
-.modal-leave-to .modal-container {
-  transform: scale(0.95);
+  .item-name {
+    font-size: 1.25rem;
+  }
 }
 </style>

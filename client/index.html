@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>Factory Inventory Management System</title>
+  <script>
+    // Match <html lang> to the saved UI language before first paint (App.vue keeps it in sync after).
+    try { document.documentElement.lang = localStorage.getItem('app-locale') === 'ja' ? 'ja' : 'en' } catch (e) {}
+  </script>
 </head>
 <body>
   <div id="app"></div>
