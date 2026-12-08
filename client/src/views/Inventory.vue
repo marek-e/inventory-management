@@ -54,12 +54,7 @@
                 <td colspan="9" class="empty-cell">{{ t('inventory.empty') }}</td>
               </tr>
               <!-- The SKU button is the keyboard/screen-reader entry point; the row click is a mouse shortcut -->
-              <tr
-                v-for="row in rows"
-                :key="row.item.id"
-                class="clickable-row"
-                @click="showItemDetail(row.item)"
-              >
+              <tr v-for="row in rows" :key="row.item.id" class="clickable-row" @click="showItemDetail(row.item)">
                 <td class="nowrap">
                   <button
                     type="button"
@@ -72,10 +67,16 @@
                 </td>
                 <td>{{ row.name }}</td>
                 <td>{{ categoryLabel(row.item.category) }}</td>
-                <td><strong>{{ row.item.quantity_on_hand }}</strong></td>
+                <td>
+                  <strong>{{ row.item.quantity_on_hand }}</strong>
+                </td>
                 <td>{{ row.item.reorder_point }}</td>
                 <td class="nowrap">{{ formatCurrencyWithDecimals(row.item.unit_cost, currentCurrency, 2) }}</td>
-                <td class="nowrap"><strong>{{ formatCurrencyWithDecimals(row.item.quantity_on_hand * row.item.unit_cost, currentCurrency, 2) }}</strong></td>
+                <td class="nowrap">
+                  <strong>{{
+                    formatCurrencyWithDecimals(row.item.quantity_on_hand * row.item.unit_cost, currentCurrency, 2)
+                  }}</strong>
+                </td>
                 <td class="nowrap">{{ translateWarehouse(row.item.location) }}</td>
                 <td>
                   <span :class="['badge', STATUS_CLASS[row.statusKey]]">
@@ -89,11 +90,7 @@
       </div>
     </div>
 
-    <InventoryDetailModal
-      :is-open="showItemModal"
-      :inventory-item="selectedItem"
-      @close="showItemModal = false"
-    />
+    <InventoryDetailModal :is-open="showItemModal" :inventory-item="selectedItem" @close="showItemModal = false" />
   </div>
 </template>
 
@@ -112,10 +109,10 @@ const STATUS_CLASS = { lowStock: 'danger', adequate: 'warning', inStock: 'succes
 
 const CATEGORY_KEYS = {
   'Circuit Boards': 'categories.circuitBoards',
-  'Sensors': 'categories.sensors',
-  'Actuators': 'categories.actuators',
-  'Controllers': 'categories.controllers',
-  'Power Supplies': 'categories.powerSupplies'
+  Sensors: 'categories.sensors',
+  Actuators: 'categories.actuators',
+  Controllers: 'categories.controllers',
+  'Power Supplies': 'categories.powerSupplies',
 }
 
 const getStockStatusKey = (item) => {
@@ -129,7 +126,7 @@ export default {
   components: {
     InventoryDetailModal,
     Search,
-    X
+    X,
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -150,20 +147,21 @@ export default {
     // Status and display name computed once per item, then filtered and sorted
     // (translateProductName reads the locale, so this recomputes on a language switch)
     const statusRows = computed(() =>
-      items.value.map(item => ({
+      items.value.map((item) => ({
         item,
         name: translateProductName(item.name),
-        statusKey: getStockStatusKey(item)
+        statusKey: getStockStatusKey(item),
       }))
     )
 
     const rows = computed(() => {
       const query = searchQuery.value.trim().toLowerCase()
       const filtered = query
-        ? statusRows.value.filter(row =>
-            row.item.name.toLowerCase().includes(query) ||
-            row.name.toLowerCase().includes(query) ||
-            row.item.sku.toLowerCase().includes(query)
+        ? statusRows.value.filter(
+            (row) =>
+              row.item.name.toLowerCase().includes(query) ||
+              row.name.toLowerCase().includes(query) ||
+              row.item.sku.toLowerCase().includes(query)
           )
         : statusRows.value.slice()
       return filtered.sort((a, b) => STATUS_ORDER[a.statusKey] - STATUS_ORDER[b.statusKey])
@@ -188,10 +186,7 @@ export default {
       error.value = null
       try {
         const filters = getCurrentFilters()
-        const result = await api.getInventory(
-          { warehouse: filters.warehouse, category: filters.category },
-          { signal }
-        )
+        const result = await api.getInventory({ warehouse: filters.warehouse, category: filters.category }, { signal })
         if (signal.aborted) return
         items.value = result
         loaded.value = true
@@ -234,9 +229,9 @@ export default {
       loadInventory,
       currentCurrency,
       formatCurrencyWithDecimals,
-      translateWarehouse
+      translateWarehouse,
     }
-  }
+  },
 }
 </script>
 

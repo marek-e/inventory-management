@@ -1,10 +1,5 @@
 <template>
-  <div
-    ref="rootRef"
-    class="language-switcher"
-    @keydown="onKeydown"
-    @focusout="onFocusout"
-  >
+  <div ref="rootRef" class="language-switcher" @keydown="onKeydown" @focusout="onFocusout">
     <button
       ref="triggerRef"
       type="button"
@@ -23,13 +18,7 @@
       </template>
     </button>
 
-    <div
-      v-show="isOpen"
-      id="language-popover"
-      class="popover"
-      role="group"
-      :aria-label="t('language.selectLanguage')"
-    >
+    <div v-show="isOpen" id="language-popover" class="popover" role="group" :aria-label="t('language.selectLanguage')">
       <button
         v-for="locale in availableLocales"
         :key="locale"
@@ -54,7 +43,7 @@ import { useI18n } from '../composables/useI18n'
 import { usePopover } from '../composables/usePopover'
 
 defineProps({
-  collapsed: { type: Boolean, default: false }
+  collapsed: { type: Boolean, default: false },
 })
 
 const { t, currentLocale, setLocale, availableLocales, localeName } = useI18n()
@@ -67,7 +56,7 @@ const { isOpen, toggle, close, onKeydown, onFocusout } = usePopover(rootRef, tri
 // recognisable whatever the current UI language is.
 const languageNames = {
   en: 'English',
-  ja: '日本語'
+  ja: '日本語',
 }
 
 const getLanguageName = (locale) => languageNames[locale] || locale

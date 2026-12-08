@@ -53,10 +53,14 @@
                 <td colspan="7" class="empty-cell">{{ t('demand.empty') }}</td>
               </tr>
               <tr v-for="row in rows" :key="row.forecast.id">
-                <td class="nowrap"><strong>{{ row.forecast.item_sku }}</strong></td>
+                <td class="nowrap">
+                  <strong>{{ row.forecast.item_sku }}</strong>
+                </td>
                 <td>{{ row.name }}</td>
                 <td>{{ row.forecast.current_demand }}</td>
-                <td><strong>{{ row.forecast.forecasted_demand }}</strong></td>
+                <td>
+                  <strong>{{ row.forecast.forecasted_demand }}</strong>
+                </td>
                 <td>
                   <span :class="['change-value', row.changeClass]">{{ row.changeText }}</span>
                 </td>
@@ -85,7 +89,7 @@ import { TrendingUp, ArrowRight, TrendingDown } from '@lucide/vue'
 const TRENDS = [
   { trend: 'increasing', icon: 'TrendingUp', labelKey: 'demand.increasingDemand' },
   { trend: 'stable', icon: 'ArrowRight', labelKey: 'demand.stableDemand' },
-  { trend: 'decreasing', icon: 'TrendingDown', labelKey: 'demand.decreasingDemand' }
+  { trend: 'decreasing', icon: 'TrendingDown', labelKey: 'demand.decreasingDemand' },
 ]
 
 // "Next 30 days" / "Next 3 months" from the API
@@ -123,8 +127,8 @@ export default {
       const forecasts = allForecasts.value || []
       const skus = validSkus.value
       return forecasts
-        .filter(f => !skus || skus.has(f.item_sku))
-        .map(forecast => {
+        .filter((f) => !skus || skus.has(f.item_sku))
+        .map((forecast) => {
           const delta = forecast.forecasted_demand - forecast.current_demand
           const pct = forecast.current_demand ? (delta / forecast.current_demand) * 100 : null
           let changeText = notAvailable.value
@@ -140,7 +144,7 @@ export default {
             name: translateProductName(forecast.item_name),
             changeText,
             changeClass,
-            period: translatePeriod(forecast.period)
+            period: translatePeriod(forecast.period),
           }
         })
     })
@@ -148,7 +152,7 @@ export default {
     const trendCards = computed(() => {
       const groups = { increasing: [], stable: [], decreasing: [] }
       for (const row of rows.value) groups[row.forecast.trend]?.push(row)
-      return TRENDS.map(card => ({ ...card, rows: groups[card.trend] }))
+      return TRENDS.map((card) => ({ ...card, rows: groups[card.trend] }))
     })
 
     let controller = null
@@ -166,13 +170,11 @@ export default {
         const filtered = filters.warehouse !== 'all' || filters.category !== 'all'
         const [forecastsData, inventoryData] = await Promise.all([
           allForecasts.value ? null : api.getDemandForecasts({ signal }),
-          filtered
-            ? api.getInventory({ warehouse: filters.warehouse, category: filters.category }, { signal })
-            : null
+          filtered ? api.getInventory({ warehouse: filters.warehouse, category: filters.category }, { signal }) : null,
         ])
         if (signal.aborted) return
         if (forecastsData) allForecasts.value = forecastsData
-        validSkus.value = inventoryData ? new Set(inventoryData.map(item => item.sku)) : null
+        validSkus.value = inventoryData ? new Set(inventoryData.map((item) => item.sku)) : null
         loaded.value = true
       } catch (err) {
         if (isAbortError(err) || signal.aborted) return
@@ -200,9 +202,9 @@ export default {
       error,
       rows,
       trendCards,
-      loadForecasts
+      loadForecasts,
     }
-  }
+  },
 }
 </script>
 

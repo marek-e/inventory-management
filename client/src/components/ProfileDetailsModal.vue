@@ -32,7 +32,9 @@
 
         <div class="info-item">
           <dt class="info-label">{{ t('profileDetails.joinDate') }}</dt>
-          <dd class="info-value">{{ formatDate(currentUser.joinDate, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+          <dd class="info-value">
+            {{ formatDate(currentUser.joinDate, currentLocale, DATE_LONG, t('common.notAvailable')) }}
+          </dd>
         </div>
 
         <div class="info-item">
@@ -62,8 +64,8 @@ const { t, currentLocale } = useI18n()
 defineProps({
   isOpen: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
 
 const emit = defineEmits(['close'])

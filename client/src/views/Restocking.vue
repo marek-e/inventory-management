@@ -86,7 +86,9 @@
                 <td colspan="8">{{ t('restocking.empty') }}</td>
               </tr>
               <tr v-for="item in items" :key="item.sku">
-                <td class="nowrap"><strong>{{ item.sku }}</strong></td>
+                <td class="nowrap">
+                  <strong>{{ item.sku }}</strong>
+                </td>
                 <td>{{ translateProductName(item.name) }}</td>
                 <td>
                   <span :class="['badge', item.trend]">{{ t(`trends.${item.trend}`) }}</span>
@@ -97,7 +99,9 @@
                   <span v-if="!item.fully_funded" class="badge warning">{{ t('restocking.partial') }}</span>
                 </td>
                 <td class="nowrap">{{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</td>
-                <td class="nowrap"><strong>{{ formatCurrencyWithDecimals(item.line_total, currentCurrency, 2) }}</strong></td>
+                <td class="nowrap">
+                  <strong>{{ formatCurrencyWithDecimals(item.line_total, currentCurrency, 2) }}</strong>
+                </td>
                 <td class="nowrap">{{ t('restocking.leadTimeDays', { days: item.lead_time_days }) }}</td>
               </tr>
             </tbody>
@@ -230,8 +234,8 @@ export default {
         }
         if (items.value.length === 0) return
         const order = await api.createRestockOrder({
-          items: items.value.map(i => ({ sku: i.sku, quantity: i.recommended_quantity })),
-          budget: data.value.budget
+          items: items.value.map((i) => ({ sku: i.sku, quantity: i.recommended_quantity })),
+          budget: data.value.budget,
         })
         successOrder.value = order
         orderPlaced.value = true
@@ -268,9 +272,9 @@ export default {
       orderPlaced,
       successOrder,
       onBudgetInput,
-      placeOrder
+      placeOrder,
     }
-  }
+  },
 }
 </script>
 

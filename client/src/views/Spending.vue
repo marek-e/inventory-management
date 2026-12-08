@@ -40,8 +40,14 @@
         <div class="card-header">
           <h3 class="card-title">{{ t('finance.revenueVsCosts.title') }}</h3>
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-dot revenue-color" aria-hidden="true"></span>{{ t('finance.revenueVsCosts.revenue') }}</span>
-            <span class="legend-item"><span class="legend-dot cost-color" aria-hidden="true"></span>{{ t('finance.revenueVsCosts.costs') }}</span>
+            <span class="legend-item"
+              ><span class="legend-dot revenue-color" aria-hidden="true"></span
+              >{{ t('finance.revenueVsCosts.revenue') }}</span
+            >
+            <span class="legend-item"
+              ><span class="legend-dot cost-color" aria-hidden="true"></span
+              >{{ t('finance.revenueVsCosts.costs') }}</span
+            >
           </div>
         </div>
         <div class="chart-container">
@@ -68,7 +74,8 @@
           <h3 id="cost-flow-title" class="card-title">{{ t('finance.monthlyCostFlow.title') }}</h3>
           <div class="chart-legend">
             <span v-for="type in COST_TYPES" :key="type" class="legend-item">
-              <span class="legend-dot" :class="type" aria-hidden="true"></span>{{ t(`finance.monthlyCostFlow.${type}`) }}
+              <span class="legend-dot" :class="type" aria-hidden="true"></span
+              >{{ t(`finance.monthlyCostFlow.${type}`) }}
             </span>
           </div>
         </div>
@@ -80,12 +87,7 @@
             </div>
             <div class="chart-area">
               <div v-for="row in costRows" :key="row.month" class="bar-group">
-                <button
-                  type="button"
-                  class="stacked-bar"
-                  :aria-label="row.ariaLabel"
-                  @click="showCostDetail(row.data)"
-                >
+                <button type="button" class="stacked-bar" :aria-label="row.ariaLabel" @click="showCostDetail(row.data)">
                   <span
                     v-for="segment in row.segments"
                     :key="segment.type"
@@ -157,7 +159,9 @@
                       class="link-button"
                       :aria-label="t('finance.transactions.viewDetails', { id: transaction.id })"
                       @click.stop="openTransaction(transaction)"
-                    >{{ transaction.id }}</button>
+                    >
+                      {{ transaction.id }}
+                    </button>
                   </td>
                   <td class="transaction-description">{{ transaction.description }}</td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
@@ -174,11 +178,7 @@
       </div>
     </template>
 
-    <CostDetailModal
-      :is-open="showCostModal"
-      :cost-data="selectedCostData"
-      @close="showCostModal = false"
-    />
+    <CostDetailModal :is-open="showCostModal" :cost-data="selectedCostData" @close="showCostModal = false" />
 
     <BaseModal
       :open="selectedTransaction !== null"
@@ -237,19 +237,19 @@ const AXIS_STEPS = 4
 
 const SPENDING_CATEGORY_KEYS = {
   'Raw Materials': 'spendingCategories.rawMaterials',
-  'Components': 'spendingCategories.components',
-  'Equipment': 'spendingCategories.equipment',
-  'Consumables': 'spendingCategories.consumables',
-  'Operational': 'finance.transactionCategories.operational',
-  'Labor': 'finance.transactionCategories.labor',
-  'Overhead': 'finance.transactionCategories.overhead',
-  'Widgets': 'finance.transactionCategories.widgets'
+  Components: 'spendingCategories.components',
+  Equipment: 'spendingCategories.equipment',
+  Consumables: 'spendingCategories.consumables',
+  Operational: 'finance.transactionCategories.operational',
+  Labor: 'finance.transactionCategories.labor',
+  Overhead: 'finance.transactionCategories.overhead',
+  Widgets: 'finance.transactionCategories.widgets',
 }
 
 const TRANSACTION_TYPE_KEYS = {
-  'Purchase': 'finance.transactionTypes.purchase',
-  'Operational': 'finance.transactionTypes.operational',
-  'Overhead': 'finance.transactionTypes.overhead'
+  Purchase: 'finance.transactionTypes.purchase',
+  Operational: 'finance.transactionTypes.operational',
+  Overhead: 'finance.transactionTypes.overhead',
 }
 
 // Rounds a step up to 1, 2, 2.5 or 5 times a power of ten so axis ticks are readable.
@@ -268,7 +268,7 @@ export default {
   components: {
     CostDetailModal,
     BaseModal,
-    TrendingUp
+    TrendingUp,
   },
   setup() {
     const { t, currentLocale, currentCurrency } = useI18n()
@@ -290,7 +290,7 @@ export default {
     const money = (usd) => formatCurrency(usd, currentCurrency.value)
     const axisMoney = (usd) => formatCurrencyCompact(usd, currentCurrency.value)
 
-    const monthLabels = computed(() => MONTH_ABBR.map(abbr => t(`months.${abbr.toLowerCase()}`)))
+    const monthLabels = computed(() => MONTH_ABBR.map((abbr) => t(`months.${abbr.toLowerCase()}`)))
 
     const monthLabel = (abbr) => {
       const index = MONTH_ABBR.indexOf(abbr)
@@ -312,22 +312,25 @@ export default {
     const filteredMonthlySpending = computed(() => {
       if (selectedMonthIndex.value === null) return allMonthlySpending.value
       const abbr = MONTH_ABBR[selectedMonthIndex.value]
-      return allMonthlySpending.value.filter(m => m.month === abbr)
+      return allMonthlySpending.value.filter((m) => m.month === abbr)
     })
 
     const summary = computed(() => {
       if (filteredMonthlySpending.value.length === 0) return summaryData.value
-      const totals = filteredMonthlySpending.value.reduce((acc, m) => ({
-        procurement: acc.procurement + m.procurement,
-        operational: acc.operational + m.operational,
-        labor: acc.labor + m.labor,
-        overhead: acc.overhead + m.overhead
-      }), { procurement: 0, operational: 0, labor: 0, overhead: 0 })
+      const totals = filteredMonthlySpending.value.reduce(
+        (acc, m) => ({
+          procurement: acc.procurement + m.procurement,
+          operational: acc.operational + m.operational,
+          labor: acc.labor + m.labor,
+          overhead: acc.overhead + m.overhead,
+        }),
+        { procurement: 0, operational: 0, labor: 0, overhead: 0 }
+      )
       return {
         total_procurement_cost: totals.procurement,
         total_operational_cost: totals.operational,
         total_labor_cost: totals.labor,
-        total_overhead: totals.overhead
+        total_overhead: totals.overhead,
       }
     })
 
@@ -336,7 +339,7 @@ export default {
     const trendsForPeriod = computed(() => {
       if (selectedPeriod.value === 'all') return monthlyTrends.value
       const key = monthKey(selectedPeriod.value)
-      return monthlyTrends.value.filter(row => monthKey(row.month) === key)
+      return monthlyTrends.value.filter((row) => monthKey(row.month) === key)
     })
 
     const revenueMetrics = computed(() => {
@@ -349,16 +352,17 @@ export default {
       return {
         totalRevenue,
         orderCount,
-        avgOrderValue: orderCount > 0 ? totalRevenue / orderCount : 0
+        avgOrderValue: orderCount > 0 ? totalRevenue / orderCount : 0,
       }
     })
 
-    const totalCosts = computed(() => (
-      (summary.value.total_procurement_cost || 0) +
-      (summary.value.total_operational_cost || 0) +
-      (summary.value.total_labor_cost || 0) +
-      (summary.value.total_overhead || 0)
-    ))
+    const totalCosts = computed(
+      () =>
+        (summary.value.total_procurement_cost || 0) +
+        (summary.value.total_operational_cost || 0) +
+        (summary.value.total_labor_cost || 0) +
+        (summary.value.total_overhead || 0)
+    )
 
     const netProfit = computed(() => revenueMetrics.value.totalRevenue - totalCosts.value)
 
@@ -369,7 +373,7 @@ export default {
 
     // Revenue vs costs per calendar month (Jan-Dec).
     const monthlyRevenue = computed(() => {
-      const rows = MONTH_ABBR.map(month => ({ month, revenue: 0, costs: 0 }))
+      const rows = MONTH_ABBR.map((month) => ({ month, revenue: 0, costs: 0 }))
       for (const trend of monthlyTrends.value) {
         const key = monthKey(trend.month)
         if (!key) continue
@@ -395,7 +399,7 @@ export default {
     }
 
     const revenueAxis = computed(() => {
-      const max = Math.max(0, ...monthlyRevenue.value.map(m => Math.max(m.revenue, m.costs)))
+      const max = Math.max(0, ...monthlyRevenue.value.map((m) => Math.max(m.revenue, m.costs)))
       return buildAxis(max)
     })
 
@@ -420,56 +424,60 @@ export default {
           revenueHeight: pct(m.revenue, revenueAxis.value.max),
           costHeight: pct(m.costs, revenueAxis.value.max),
           revenueTitle: t('finance.valueLabel', { label: revenueName, value: revenue }),
-          costTitle: t('finance.valueLabel', { label: costName, value: costs })
+          costTitle: t('finance.valueLabel', { label: costName, value: costs }),
         }
       })
     })
 
     const revenueChartLabel = computed(() => {
       const summaryText = revenueRows.value
-        .map(row => t('finance.chartRevenueMonth', { month: row.label, revenue: row.revenueText, costs: row.costsText }))
+        .map((row) =>
+          t('finance.chartRevenueMonth', { month: row.label, revenue: row.revenueText, costs: row.costsText })
+        )
         .join('; ')
       return t('finance.chartRevenueSummary', { summary: summaryText })
     })
 
-    const costRows = computed(() => allMonthlySpending.value.map(m => {
-      const label = monthLabel(m.month)
-      const segments = COST_TYPES.map(type => ({
-        type,
-        height: pct(m[type], costAxis.value.max),
-        title: t('finance.valueLabel', { label: t(`finance.monthlyCostFlow.${type}`), value: money(m[type]) })
-      }))
-      return {
-        month: m.month,
-        label,
-        data: m,
-        segments,
-        ariaLabel: t('finance.chartCostMonth', {
-          month: label,
-          total: money(monthTotal(m)),
-          breakdown: segments.map(s => s.title).join(', ')
-        })
-      }
-    }))
+    const costRows = computed(() =>
+      allMonthlySpending.value.map((m) => {
+        const label = monthLabel(m.month)
+        const segments = COST_TYPES.map((type) => ({
+          type,
+          height: pct(m[type], costAxis.value.max),
+          title: t('finance.valueLabel', { label: t(`finance.monthlyCostFlow.${type}`), value: money(m[type]) }),
+        }))
+        return {
+          month: m.month,
+          label,
+          data: m,
+          segments,
+          ariaLabel: t('finance.chartCostMonth', {
+            month: label,
+            total: money(monthTotal(m)),
+            breakdown: segments.map((s) => s.title).join(', '),
+          }),
+        }
+      })
+    )
 
-    const categoryRows = computed(() => allCategorySpending.value.map(c => ({
-      ...c,
-      label: translateCategory(c.category),
-      amountText: money(c.amount),
-      changeText: `${c.change > 0 ? '+' : ''}${c.change}%`
-    })))
+    const categoryRows = computed(() =>
+      allCategorySpending.value.map((c) => ({
+        ...c,
+        label: translateCategory(c.category),
+        amountText: money(c.amount),
+        changeText: `${c.change > 0 ? '+' : ''}${c.change}%`,
+      }))
+    )
 
     const transactionRows = computed(() => {
       const key = selectedPeriod.value === 'all' ? null : monthKey(selectedPeriod.value)
-      const source = key
-        ? allTransactions.value.filter(tx => monthKey(tx.date) === key)
-        : allTransactions.value
-      return source.map(tx => ({
+      const source = key ? allTransactions.value.filter((tx) => monthKey(tx.date) === key) : allTransactions.value
+      return source.map((tx) => ({
         ...tx,
         dateText: formatDate(tx.date, currentLocale.value, DATE_SHORT, t('common.notAvailable')),
         amountText: money(tx.amount),
         categoryLabel: tx.category ? translateCategory(tx.category) : '',
-        typeLabel: tx.type ? (TRANSACTION_TYPE_KEYS[tx.type] ? t(TRANSACTION_TYPE_KEYS[tx.type]) : tx.type) : ''
+        typeLabel: tx.type ? (TRANSACTION_TYPE_KEYS[tx.type] ? t(TRANSACTION_TYPE_KEYS[tx.type]) : tx.type) : '',
       }))
     })
 
@@ -487,7 +495,7 @@ export default {
           api.getMonthlySpending({ signal }),
           api.getCategorySpending({ signal }),
           api.getTransactions({ signal }),
-          api.getMonthlyTrends({}, { signal })
+          api.getMonthlyTrends({}, { signal }),
         ])
         summaryData.value = summaryRes || {}
         allMonthlySpending.value = Array.isArray(monthlyRes) ? monthlyRes : []
@@ -537,9 +545,9 @@ export default {
       selectedCostData,
       showCostDetail,
       selectedTransaction,
-      openTransaction
+      openTransaction,
     }
-  }
+  },
 }
 </script>
 
@@ -616,12 +624,24 @@ export default {
   border-radius: var(--radius-sm);
 }
 
-.legend-dot.procurement { background: var(--chart-1); }
-.legend-dot.operational { background: var(--chart-2); }
-.legend-dot.labor { background: var(--chart-3); }
-.legend-dot.overhead { background: var(--chart-4); }
-.legend-dot.revenue-color { background: var(--chart-1); }
-.legend-dot.cost-color { background: var(--chart-5); }
+.legend-dot.procurement {
+  background: var(--chart-1);
+}
+.legend-dot.operational {
+  background: var(--chart-2);
+}
+.legend-dot.labor {
+  background: var(--chart-3);
+}
+.legend-dot.overhead {
+  background: var(--chart-4);
+}
+.legend-dot.revenue-color {
+  background: var(--chart-1);
+}
+.legend-dot.cost-color {
+  background: var(--chart-5);
+}
 
 .bar-group-revenue {
   display: flex;
@@ -641,11 +661,14 @@ export default {
   padding-bottom: var(--space-8);
 }
 
-.revenue-bar, .cost-bar {
+.revenue-bar,
+.cost-bar {
   width: 50%;
   max-width: var(--chart-bar-width);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: height var(--duration) var(--ease), opacity var(--duration) var(--ease);
+  transition:
+    height var(--duration) var(--ease),
+    opacity var(--duration) var(--ease);
   min-height: var(--space-1);
 }
 
@@ -657,7 +680,8 @@ export default {
   background: var(--chart-5);
 }
 
-.revenue-bar:hover, .cost-bar:hover {
+.revenue-bar:hover,
+.cost-bar:hover {
   opacity: 0.8;
 }
 
@@ -731,7 +755,9 @@ export default {
 
 .bar-segment {
   width: 100%;
-  transition: height var(--duration) var(--ease), opacity var(--duration) var(--ease);
+  transition:
+    height var(--duration) var(--ease),
+    opacity var(--duration) var(--ease);
   display: block;
 }
 
@@ -743,10 +769,18 @@ export default {
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
-.bar-segment.procurement { background: var(--chart-1); }
-.bar-segment.operational { background: var(--chart-2); }
-.bar-segment.labor { background: var(--chart-3); }
-.bar-segment.overhead { background: var(--chart-4); }
+.bar-segment.procurement {
+  background: var(--chart-1);
+}
+.bar-segment.operational {
+  background: var(--chart-2);
+}
+.bar-segment.labor {
+  background: var(--chart-3);
+}
+.bar-segment.overhead {
+  background: var(--chart-4);
+}
 
 .bar-segment:hover {
   opacity: 0.8;

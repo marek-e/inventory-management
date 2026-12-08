@@ -14,9 +14,7 @@ export function parseLocalDate(value) {
   if (!value) return null
   if (value instanceof Date) return isNaN(value.getTime()) ? null : value
   const match = DATE_ONLY.exec(value)
-  const date = match
-    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-    : new Date(value)
+  const date = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(value)
   return isNaN(date.getTime()) ? null : date
 }
 

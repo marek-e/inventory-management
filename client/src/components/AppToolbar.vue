@@ -11,7 +11,7 @@
       >
         <Menu class="icon" aria-hidden="true" />
       </button>
-      <h1 class="page-title">{{ route.meta.titleKey ? t(route.meta.titleKey) : "" }}</h1>
+      <h1 class="page-title">{{ route.meta.titleKey ? t(route.meta.titleKey) : '' }}</h1>
     </div>
     <FilterBar />
   </header>

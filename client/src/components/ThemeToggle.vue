@@ -31,7 +31,7 @@ import { useTheme } from '../composables/useTheme'
 import { useI18n } from '../composables/useI18n'
 
 defineProps({
-  collapsed: { type: Boolean, default: false }
+  collapsed: { type: Boolean, default: false },
 })
 
 const { t } = useI18n()
@@ -58,7 +58,9 @@ const icons = { light: Sun, dark: Moon, system: Monitor }
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
 .theme-option {

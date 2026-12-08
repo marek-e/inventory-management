@@ -21,7 +21,9 @@
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.warehouse') }}</dt>
-        <dd class="info-value">{{ isUnknown(product.warehouse) ? t('modals.unknown') : translateWarehouse(product.warehouse) }}</dd>
+        <dd class="info-value">
+          {{ isUnknown(product.warehouse) ? t('modals.unknown') : translateWarehouse(product.warehouse) }}
+        </dd>
       </div>
 
       <div class="info-item">
@@ -36,17 +38,29 @@
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.product.currentStock') }}</dt>
-        <dd class="info-value">{{ product.quantityOnHand == null ? t('common.notAvailable') : t('modals.units', { count: product.quantityOnHand }) }}</dd>
+        <dd class="info-value">
+          {{
+            product.quantityOnHand == null
+              ? t('common.notAvailable')
+              : t('modals.units', { count: product.quantityOnHand })
+          }}
+        </dd>
       </div>
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.reorderPoint') }}</dt>
-        <dd class="info-value">{{ product.reorderPoint == null ? t('common.notAvailable') : t('modals.units', { count: product.reorderPoint }) }}</dd>
+        <dd class="info-value">
+          {{
+            product.reorderPoint == null ? t('common.notAvailable') : t('modals.units', { count: product.reorderPoint })
+          }}
+        </dd>
       </div>
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.product.firstOrderDate') }}</dt>
-        <dd class="info-value">{{ formatDate(product.firstOrderDate, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+        <dd class="info-value">
+          {{ formatDate(product.firstOrderDate, currentLocale, DATE_LONG, t('common.notAvailable')) }}
+        </dd>
       </div>
 
       <div class="info-item">
@@ -78,12 +92,12 @@ const { t, currentLocale, currentCurrency, translateProductName, translateWareho
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   product: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 })
 
 const emit = defineEmits(['close'])
@@ -97,7 +111,7 @@ const STOCK_LEVELS = {
   'In Stock': { key: 'status.inStock', badge: 'success' },
   'Low Stock': { key: 'status.lowStock', badge: 'warning' },
   'Out of Stock': { key: 'modals.outOfStock', badge: 'danger' },
-  'Unknown': { key: 'modals.unknown', badge: 'info' }
+  Unknown: { key: 'modals.unknown', badge: 'info' },
 }
 
 const stockLevelInfo = computed(() => STOCK_LEVELS[props.product?.stockLevel] || null)
@@ -119,7 +133,9 @@ const isUnknown = (value) => !value || value === 'Unknown'
 const translateCategory = (category) => {
   if (isUnknown(category)) return t('modals.unknown')
   const words = String(category).split(/\s+/)
-  const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('')
+  const camel = words
+    .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+    .join('')
   const key = `categories.${camel}`
   const label = t(key)
   return label === key ? category : label
@@ -139,9 +155,18 @@ const translateCategory = (category) => {
   color: var(--color-info);
 }
 
-.icon-tile.success { background: var(--color-success-bg); color: var(--color-success); }
-.icon-tile.warning { background: var(--color-warning-bg); color: var(--color-warning); }
-.icon-tile.danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.icon-tile.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.icon-tile.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.icon-tile.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
 
 .icon-tile .tile-icon {
   width: var(--icon-size);
@@ -221,10 +246,18 @@ const translateCategory = (category) => {
   background: var(--color-surface-subtle);
 }
 
-.summary-card.info { background: var(--color-info-bg); }
-.summary-card.success { background: var(--color-success-bg); }
-.summary-card.warning { background: var(--color-warning-bg); }
-.summary-card.danger { background: var(--color-danger-bg); }
+.summary-card.info {
+  background: var(--color-info-bg);
+}
+.summary-card.success {
+  background: var(--color-success-bg);
+}
+.summary-card.warning {
+  background: var(--color-warning-bg);
+}
+.summary-card.danger {
+  background: var(--color-danger-bg);
+}
 
 .summary-label {
   font-size: var(--text-xs);
@@ -242,9 +275,15 @@ const translateCategory = (category) => {
   color: var(--color-text);
 }
 
-.summary-card.success .summary-value { color: var(--color-success-text); }
-.summary-card.warning .summary-value { color: var(--color-warning-text); }
-.summary-card.danger .summary-value { color: var(--color-danger-text); }
+.summary-card.success .summary-value {
+  color: var(--color-success-text);
+}
+.summary-card.warning .summary-value {
+  color: var(--color-warning-text);
+}
+.summary-card.danger .summary-value {
+  color: var(--color-danger-text);
+}
 
 .summary-subtitle {
   font-size: var(--text-xs);

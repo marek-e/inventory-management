@@ -39,7 +39,9 @@
             v-bind="fieldA11y('supplier_name')"
             @blur="touch('supplier_name')"
           />
-          <p v-if="shownError('supplier_name')" :id="errorId('supplier_name')" class="field-error">{{ shownError('supplier_name') }}</p>
+          <p v-if="shownError('supplier_name')" :id="errorId('supplier_name')" class="field-error">
+            {{ shownError('supplier_name') }}
+          </p>
         </div>
         <div class="form-field">
           <label class="info-label" for="po-quantity">{{ t('purchaseOrder.quantity') }}</label>
@@ -55,7 +57,9 @@
             v-bind="fieldA11y('quantity')"
             @blur="touch('quantity')"
           />
-          <p v-if="shownError('quantity')" :id="errorId('quantity')" class="field-error">{{ shownError('quantity') }}</p>
+          <p v-if="shownError('quantity')" :id="errorId('quantity')" class="field-error">
+            {{ shownError('quantity') }}
+          </p>
         </div>
         <div class="form-field">
           <label class="info-label" for="po-unit_cost">{{ t('purchaseOrder.unitCost') }}</label>
@@ -71,7 +75,9 @@
             v-bind="fieldA11y('unit_cost')"
             @blur="touch('unit_cost')"
           />
-          <p v-if="shownError('unit_cost')" :id="errorId('unit_cost')" class="field-error">{{ shownError('unit_cost') }}</p>
+          <p v-if="shownError('unit_cost')" :id="errorId('unit_cost')" class="field-error">
+            {{ shownError('unit_cost') }}
+          </p>
         </div>
         <div class="form-field full">
           <label class="info-label" for="po-expected_delivery_date">{{ t('purchaseOrder.expectedDelivery') }}</label>
@@ -84,7 +90,9 @@
             v-bind="fieldA11y('expected_delivery_date')"
             @blur="touch('expected_delivery_date')"
           />
-          <p v-if="shownError('expected_delivery_date')" :id="errorId('expected_delivery_date')" class="field-error">{{ shownError('expected_delivery_date') }}</p>
+          <p v-if="shownError('expected_delivery_date')" :id="errorId('expected_delivery_date')" class="field-error">
+            {{ shownError('expected_delivery_date') }}
+          </p>
         </div>
         <div class="form-field full">
           <label class="info-label" for="po-notes">{{ t('purchaseOrder.notes') }}</label>
@@ -97,7 +105,9 @@
             v-bind="fieldA11y('notes', 'po-notes-count')"
             @blur="touch('notes')"
           ></textarea>
-          <p id="po-notes-count" class="field-hint">{{ t('purchaseOrder.notesCount', { count: form.notes.length, max: LIMITS.notesMax }) }}</p>
+          <p id="po-notes-count" class="field-hint">
+            {{ t('purchaseOrder.notesCount', { count: form.notes.length, max: LIMITS.notesMax }) }}
+          </p>
           <p v-if="shownError('notes')" :id="errorId('notes')" class="field-error">{{ shownError('notes') }}</p>
         </div>
       </form>
@@ -138,11 +148,15 @@
         </div>
         <div class="info-item">
           <dt class="info-label">{{ t('purchaseOrder.expectedDelivery') }}</dt>
-          <dd class="info-value">{{ formatDate(po.expected_delivery_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+          <dd class="info-value">
+            {{ formatDate(po.expected_delivery_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}
+          </dd>
         </div>
         <div class="info-item">
           <dt class="info-label">{{ t('purchaseOrder.createdDate') }}</dt>
-          <dd class="info-value">{{ formatDate(po.created_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+          <dd class="info-value">
+            {{ formatDate(po.created_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}
+          </dd>
         </div>
         <div class="info-item full">
           <dt class="info-label">{{ t('purchaseOrder.notes') }}</dt>
@@ -168,13 +182,7 @@
         <button type="button" class="btn btn-secondary" @click="requestClose">
           {{ mode === 'create' ? t('common.cancel') : t('common.close') }}
         </button>
-        <button
-          v-if="mode === 'create'"
-          type="submit"
-          form="po-form"
-          class="btn btn-primary"
-          :disabled="submitting"
-        >
+        <button v-if="mode === 'create'" type="submit" form="po-form" class="btn btn-primary" :disabled="submitting">
           {{ submitting ? t('purchaseOrder.submitting') : t('purchaseOrder.submit') }}
         </button>
       </template>
@@ -197,7 +205,7 @@ const LIMITS = {
   quantityMin: 1,
   quantityMax: 1000000,
   unitCostMax: 10000000,
-  notesMax: 1000
+  notesMax: 1000,
 }
 const FIELD_ORDER = ['supplier_name', 'quantity', 'unit_cost', 'expected_delivery_date', 'notes']
 const DATE_LONG = { year: 'numeric', month: 'long', day: 'numeric' }
@@ -207,7 +215,7 @@ const { t, translateProductName, currentCurrency, currentLocale } = useI18n()
 const props = defineProps({
   isOpen: { type: Boolean, default: false },
   backlogItem: { type: Object, default: null },
-  mode: { type: String, default: 'create', validator: (v) => ['create', 'view'].includes(v) }
+  mode: { type: String, default: 'create', validator: (v) => ['create', 'view'].includes(v) },
 })
 
 const emit = defineEmits(['close', 'po-created'])
@@ -244,12 +252,13 @@ const errors = computed(() => {
   const result = {}
   const supplier = f.supplier_name.trim()
   if (!supplier) result.supplier_name = t('purchaseOrder.validation.supplierRequired')
-  else if (supplier.length > LIMITS.supplierMax) result.supplier_name = t('purchaseOrder.validation.supplierTooLong', { max: LIMITS.supplierMax })
+  else if (supplier.length > LIMITS.supplierMax)
+    result.supplier_name = t('purchaseOrder.validation.supplierTooLong', { max: LIMITS.supplierMax })
 
   if (!Number.isInteger(f.quantity) || f.quantity < LIMITS.quantityMin || f.quantity > LIMITS.quantityMax) {
     result.quantity = t('purchaseOrder.validation.quantityRange', {
       min: formatNumber(LIMITS.quantityMin),
-      max: formatNumber(LIMITS.quantityMax)
+      max: formatNumber(LIMITS.quantityMax),
     })
   }
 
@@ -259,26 +268,31 @@ const errors = computed(() => {
     result.unit_cost = t('purchaseOrder.validation.unitCostMax', { max: formatCurrency(LIMITS.unitCostMax, 'USD') })
   }
 
-  const days = /^\d{4}-\d{2}-\d{2}$/.test(f.expected_delivery_date || '') ? daysFromToday(f.expected_delivery_date) : null
+  const days = /^\d{4}-\d{2}-\d{2}$/.test(f.expected_delivery_date || '')
+    ? daysFromToday(f.expected_delivery_date)
+    : null
   if (days === null) result.expected_delivery_date = t('purchaseOrder.validation.dateRequired')
   else if (days < 0) result.expected_delivery_date = t('purchaseOrder.validation.datePast')
 
-  if (f.notes.length > LIMITS.notesMax) result.notes = t('purchaseOrder.validation.notesTooLong', { max: formatNumber(LIMITS.notesMax) })
+  if (f.notes.length > LIMITS.notesMax)
+    result.notes = t('purchaseOrder.validation.notesTooLong', { max: formatNumber(LIMITS.notesMax) })
   return result
 })
 
 const isValid = computed(() => Object.keys(errors.value).length === 0)
 const isDirty = computed(() => JSON.stringify(form.value) !== initialForm.value)
 
-const touch = (field) => { touched[field] = true }
+const touch = (field) => {
+  touched[field] = true
+}
 const errorId = (field) => `po-${field}-error`
-const shownError = (field) => ((touched[field] || attempted.value) ? errors.value[field] || '' : '')
+const shownError = (field) => (touched[field] || attempted.value ? errors.value[field] || '' : '')
 const fieldA11y = (field, extraDescribedBy = '') => {
   const error = shownError(field)
   const describedBy = [extraDescribedBy, error ? errorId(field) : ''].filter(Boolean).join(' ')
   return {
     'aria-invalid': error ? 'true' : 'false',
-    'aria-describedby': describedBy || undefined
+    'aria-describedby': describedBy || undefined,
   }
 }
 
@@ -288,7 +302,7 @@ const resetForm = () => {
     quantity: Math.min(Math.max(shortfall.value, LIMITS.quantityMin), LIMITS.quantityMax),
     unit_cost: null,
     expected_delivery_date: '',
-    notes: ''
+    notes: '',
   }
   initialForm.value = JSON.stringify(form.value)
   Object.keys(touched).forEach((key) => delete touched[key])
@@ -356,7 +370,7 @@ const submit = async () => {
       supplier_name: f.supplier_name.trim(),
       quantity: f.quantity,
       unit_cost: f.unit_cost,
-      expected_delivery_date: f.expected_delivery_date
+      expected_delivery_date: f.expected_delivery_date,
     }
     if (f.notes.trim()) payload.notes = f.notes.trim()
     createdPO.value = await api.createPurchaseOrder(payload)

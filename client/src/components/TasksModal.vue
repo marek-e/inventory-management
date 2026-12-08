@@ -26,11 +26,7 @@
       <div class="form-row">
         <div class="form-group">
           <label for="task-priority">{{ t('tasks.priority') }}</label>
-          <select
-            id="task-priority"
-            v-model="newTask.priority"
-            class="task-select"
-          >
+          <select id="task-priority" v-model="newTask.priority" class="task-select">
             <option value="high">{{ t('priority.high') }}</option>
             <option value="medium">{{ t('priority.medium') }}</option>
             <option value="low">{{ t('priority.low') }}</option>
@@ -39,12 +35,7 @@
 
         <div class="form-group">
           <label for="task-due-date">{{ t('tasks.dueDate') }}</label>
-          <input
-            id="task-due-date"
-            v-model="newTask.dueDate"
-            type="date"
-            class="task-input"
-          />
+          <input id="task-due-date" v-model="newTask.dueDate" type="date" class="task-input" />
         </div>
 
         <div class="form-group-btn">
@@ -61,13 +52,7 @@
 
     <div v-if="loadError" class="error-message list-error load-error" role="alert">
       <span>{{ loadError }}</span>
-      <button
-        v-if="onRetryLoad"
-        type="button"
-        class="btn btn-secondary"
-        :disabled="retrying"
-        @click="handleRetryLoad"
-      >
+      <button v-if="onRetryLoad" type="button" class="btn btn-secondary" :disabled="retrying" @click="handleRetryLoad">
         {{ retrying ? t('common.loading') : t('common.retry') }}
       </button>
     </div>
@@ -149,18 +134,18 @@ const DATE_MONTH_DAY = { month: 'short', day: 'numeric' }
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    required: true
+    required: true,
   },
   tasks: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   // Already-translated message when the initial task load failed.
   loadError: { type: String, default: '' },
   onRetryLoad: { type: Function, default: null },
   onAddTask: { type: Function, default: null },
   onDeleteTask: { type: Function, default: null },
-  onToggleTask: { type: Function, default: null }
+  onToggleTask: { type: Function, default: null },
 })
 
 const emit = defineEmits(['close'])
@@ -179,16 +164,19 @@ const retrying = ref(false)
 // Tasks arrive newest first; keep that order.
 const sortedTasks = computed(() => [...props.tasks])
 
-const canSubmit = computed(() =>
-  newTask.value.title.trim().length > 0 && parseLocalDate(newTask.value.dueDate) !== null
+const canSubmit = computed(
+  () => newTask.value.title.trim().length > 0 && parseLocalDate(newTask.value.dueDate) !== null
 )
 
-watch(() => props.isOpen, (open) => {
-  if (!open) {
-    formError.value = ''
-    actionError.value = ''
+watch(
+  () => props.isOpen,
+  (open) => {
+    if (!open) {
+      formError.value = ''
+      actionError.value = ''
+    }
   }
-})
+)
 
 const close = () => {
   emit('close')
@@ -213,7 +201,7 @@ const handleAddTask = async () => {
     await callHandler(props.onAddTask, {
       title: newTask.value.title.trim().slice(0, TITLE_MAX),
       priority: newTask.value.priority,
-      dueDate: newTask.value.dueDate
+      dueDate: newTask.value.dueDate,
     })
     newTask.value = emptyTask()
     await nextTick()
@@ -300,7 +288,7 @@ const STATUS_KEYS = {
   completed: 'tasks.status.completed',
   overdue: 'tasks.status.overdue',
   urgent: 'tasks.status.dueSoon',
-  upcoming: 'tasks.status.upcoming'
+  upcoming: 'tasks.status.upcoming',
 }
 
 const getStatusText = (dueDate, status) => t(STATUS_KEYS[getStatusClass(dueDate, status)])
@@ -439,7 +427,9 @@ label {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-3) var(--space-4);
-  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
 }
 
 .task-item:hover {
@@ -515,7 +505,9 @@ label {
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
 .task-delete-btn:hover:not(:disabled) {

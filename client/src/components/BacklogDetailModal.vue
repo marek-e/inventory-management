@@ -47,7 +47,9 @@
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.backlog.expectedDate') }}</dt>
-        <dd class="info-value">{{ formatDate(backlogItem.expected_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+        <dd class="info-value">
+          {{ formatDate(backlogItem.expected_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}
+        </dd>
       </div>
 
       <div class="info-item">
@@ -78,12 +80,12 @@ const { t, currentLocale, translateProductName } = useI18n()
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   backlogItem: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 })
 
 const emit = defineEmits(['close'])
@@ -117,9 +119,18 @@ const close = () => {
   color: var(--color-info);
 }
 
-.icon-tile.success { background: var(--color-success-bg); color: var(--color-success); }
-.icon-tile.warning { background: var(--color-warning-bg); color: var(--color-warning); }
-.icon-tile.danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.icon-tile.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.icon-tile.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.icon-tile.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
 
 .icon-tile .tile-icon {
   width: var(--icon-size);
@@ -198,10 +209,18 @@ const close = () => {
   background: var(--color-surface-subtle);
 }
 
-.summary-card.info { background: var(--color-info-bg); }
-.summary-card.success { background: var(--color-success-bg); }
-.summary-card.warning { background: var(--color-warning-bg); }
-.summary-card.danger { background: var(--color-danger-bg); }
+.summary-card.info {
+  background: var(--color-info-bg);
+}
+.summary-card.success {
+  background: var(--color-success-bg);
+}
+.summary-card.warning {
+  background: var(--color-warning-bg);
+}
+.summary-card.danger {
+  background: var(--color-danger-bg);
+}
 
 .summary-label {
   font-size: var(--text-xs);
@@ -219,9 +238,15 @@ const close = () => {
   color: var(--color-text);
 }
 
-.summary-card.success .summary-value { color: var(--color-success-text); }
-.summary-card.warning .summary-value { color: var(--color-warning-text); }
-.summary-card.danger .summary-value { color: var(--color-danger-text); }
+.summary-card.success .summary-value {
+  color: var(--color-success-text);
+}
+.summary-card.warning .summary-value {
+  color: var(--color-warning-text);
+}
+.summary-card.danger .summary-value {
+  color: var(--color-danger-text);
+}
 
 .summary-subtitle {
   font-size: var(--text-xs);

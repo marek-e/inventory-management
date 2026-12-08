@@ -1,10 +1,5 @@
 <template>
-  <div
-    ref="rootRef"
-    class="profile-menu"
-    @keydown="onKeydown"
-    @focusout="onFocusout"
-  >
+  <div ref="rootRef" class="profile-menu" @keydown="onKeydown" @focusout="onFocusout">
     <button
       ref="triggerRef"
       type="button"
@@ -23,13 +18,7 @@
       </template>
     </button>
 
-    <div
-      v-show="isOpen"
-      id="profile-popover"
-      class="popover"
-      role="group"
-      :aria-label="t('profile.menuLabel')"
-    >
+    <div v-show="isOpen" id="profile-popover" class="popover" role="group" :aria-label="t('profile.menuLabel')">
       <div class="popover-header">
         <div class="avatar-large" aria-hidden="true">
           {{ getInitials(currentUser.name) }}
@@ -73,9 +62,9 @@ const props = defineProps({
   // Tasks shown in the badge; App.vue passes the merged mock + API list.
   tasks: {
     type: Array,
-    default: null
+    default: null,
   },
-  collapsed: { type: Boolean, default: false }
+  collapsed: { type: Boolean, default: false },
 })
 const emit = defineEmits(['show-profile-details', 'show-tasks'])
 
@@ -88,7 +77,7 @@ const { isOpen, toggle, close, onKeydown, onFocusout } = usePopover(rootRef, tri
 
 const pendingTaskCount = computed(() => {
   const list = props.tasks || currentUser.value.tasks
-  return list.filter(task => task.status === 'pending').length
+  return list.filter((task) => task.status === 'pending').length
 })
 
 // Close the popover and put focus on the trigger before opening a modal, so

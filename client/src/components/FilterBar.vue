@@ -1,9 +1,5 @@
 <template>
-  <section
-    v-if="visibleFilters.length"
-    class="filters-bar"
-    :aria-label="t('filters.title')"
-  >
+  <section v-if="visibleFilters.length" class="filters-bar" :aria-label="t('filters.title')">
     <div class="filters-container">
       <div class="filters-grid">
         <div v-if="shows('period')" class="filter-group">
@@ -72,12 +68,22 @@ import { useFilters, FILTER_KEYS } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
 const MONTH_KEYS = [
-  'january', 'february', 'march', 'april', 'may', 'june',
-  'july', 'august', 'september', 'october', 'november', 'december'
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
 ]
 const months = MONTH_KEYS.map((name, index) => ({
   value: `2025-${String(index + 1).padStart(2, '0')}`,
-  labelKey: `months.${name}`
+  labelKey: `months.${name}`,
 }))
 
 export default {
@@ -85,21 +91,15 @@ export default {
   components: { RotateCcw },
   setup() {
     const route = useRoute()
-    const {
-      selectedPeriod,
-      selectedLocation,
-      selectedCategory,
-      selectedStatus,
-      isAnyActive,
-      resetFilters
-    } = useFilters()
+    const { selectedPeriod, selectedLocation, selectedCategory, selectedStatus, isAnyActive, resetFilters } =
+      useFilters()
 
     const { t } = useI18n()
 
     // Only the filters the current view reads (route meta.filters, see main.js).
     const visibleFilters = computed(() => {
       const list = route.meta && route.meta.filters
-      return Array.isArray(list) ? list.filter(key => FILTER_KEYS.includes(key)) : []
+      return Array.isArray(list) ? list.filter((key) => FILTER_KEYS.includes(key)) : []
     })
 
     const shows = (key) => visibleFilters.value.includes(key)
@@ -119,9 +119,9 @@ export default {
       visibleFilters,
       shows,
       hasVisibleActive,
-      resetVisible
+      resetVisible,
     }
-  }
+  },
 }
 </script>
 

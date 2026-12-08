@@ -2,10 +2,7 @@
   <div class="app" :class="{ 'sidebar-collapsed': collapsed }">
     <a class="skip-link" href="#main-content">{{ t('nav.skipToContent') }}</a>
 
-    <AppSidebar
-      @show-profile-details="showProfileDetails = true"
-      @show-tasks="showTasks = true"
-    />
+    <AppSidebar @show-profile-details="showProfileDetails = true" @show-tasks="showTasks = true" />
     <div class="content-column">
       <AppToolbar />
       <main id="main-content" class="main-content" tabindex="-1">
@@ -15,10 +12,7 @@
       </main>
     </div>
 
-    <ProfileDetailsModal
-      :is-open="showProfileDetails"
-      @close="showProfileDetails = false"
-    />
+    <ProfileDetailsModal :is-open="showProfileDetails" @close="showProfileDetails = false" />
 
     <TasksModal
       :is-open="showTasks"
@@ -51,7 +45,7 @@ export default {
     AppSidebar,
     AppToolbar,
     ProfileDetailsModal,
-    TasksModal
+    TasksModal,
   },
   setup() {
     const { currentUser, isMockTask, toggleMockTask, removeMockTask } = useAuth()
@@ -71,14 +65,22 @@ export default {
     })
 
     // Keep <html lang> and the document title in step with locale and route.
-    watch(currentLocale, (locale) => {
-      document.documentElement.lang = locale
-    }, { immediate: true })
+    watch(
+      currentLocale,
+      (locale) => {
+        document.documentElement.lang = locale
+      },
+      { immediate: true }
+    )
 
-    watch([() => route.meta && route.meta.navKey, currentLocale], ([navKey]) => {
-      const app = t('nav.companyName')
-      document.title = navKey ? `${t(navKey)} | ${app}` : app
-    }, { immediate: true })
+    watch(
+      [() => route.meta && route.meta.navKey, currentLocale],
+      ([navKey]) => {
+        const app = t('nav.companyName')
+        document.title = navKey ? `${t(navKey)} | ${app}` : app
+      },
+      { immediate: true }
+    )
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
@@ -125,7 +127,7 @@ export default {
       }
       try {
         await api.deleteTask(taskId)
-        apiTasks.value = apiTasks.value.filter(task => task.id !== taskId)
+        apiTasks.value = apiTasks.value.filter((task) => task.id !== taskId)
       } catch (err) {
         console.error('Failed to delete task:', err)
         throw err
@@ -139,7 +141,7 @@ export default {
       }
       try {
         const updatedTask = await api.toggleTask(taskId)
-        apiTasks.value = apiTasks.value.map(task => (task.id === taskId ? updatedTask : task))
+        apiTasks.value = apiTasks.value.map((task) => (task.id === taskId ? updatedTask : task))
       } catch (err) {
         console.error('Failed to toggle task:', err)
         throw err
@@ -158,9 +160,9 @@ export default {
       loadTasks,
       addTask,
       deleteTask,
-      toggleTask
+      toggleTask,
     }
-  }
+  },
 }
 </script>
 
@@ -184,7 +186,7 @@ html {
 }
 
 /* Programmatic focus targets (main landmark, dialog panels) need no ring. */
-[tabindex="-1"]:focus:not(:focus-visible) {
+[tabindex='-1']:focus:not(:focus-visible) {
   outline: none;
 }
 

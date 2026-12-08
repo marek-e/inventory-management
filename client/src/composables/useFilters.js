@@ -12,13 +12,12 @@ const filterRefs = {
   period: selectedPeriod,
   location: selectedLocation,
   category: selectedCategory,
-  status: selectedStatus
+  status: selectedStatus,
 }
 
 export function useFilters() {
   // True when any of the given filters (default: all four) is not 'all'.
-  const isAnyActive = (keys = FILTER_KEYS) =>
-    keys.some(key => filterRefs[key] && filterRefs[key].value !== 'all')
+  const isAnyActive = (keys = FILTER_KEYS) => keys.some((key) => filterRefs[key] && filterRefs[key].value !== 'all')
 
   // Check if any filters are active
   const hasActiveFilters = computed(() => isAnyActive())
@@ -36,7 +35,7 @@ export function useFilters() {
     const filters = {
       warehouse: selectedLocation.value,
       category: selectedCategory.value,
-      status: selectedStatus.value
+      status: selectedStatus.value,
     }
 
     // Map period to month format for API
@@ -60,6 +59,6 @@ export function useFilters() {
     // Methods
     isAnyActive,
     resetFilters,
-    getCurrentFilters
+    getCurrentFilters,
   }
 }

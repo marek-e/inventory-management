@@ -89,8 +89,12 @@
                 <th scope="row">{{ month.label }}</th>
                 <td class="num">{{ month.ordersText }}</td>
                 <td class="num">{{ month.revenueText }}</td>
-                <td class="num"><span :class="month.changeClass">{{ month.changeText }}</span></td>
-                <td class="num"><span :class="month.changeClass">{{ month.growthText }}</span></td>
+                <td class="num">
+                  <span :class="month.changeClass">{{ month.changeText }}</span>
+                </td>
+                <td class="num">
+                  <span :class="month.changeClass">{{ month.growthText }}</span>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -138,13 +142,7 @@ export default {
   setup() {
     const { t, currentLocale, currentCurrency } = useI18n()
     // Reports honours all four global filters; the server filters /api/reports/*.
-    const {
-      selectedPeriod,
-      selectedLocation,
-      selectedCategory,
-      selectedStatus,
-      getCurrentFilters
-    } = useFilters()
+    const { selectedPeriod, selectedLocation, selectedCategory, selectedStatus, getCurrentFilters } = useFilters()
 
     const loading = ref(true)
     const error = ref(null)
@@ -182,60 +180,68 @@ export default {
       return rate != null && Number.isFinite(num) ? `${num.toFixed(1)}%` : t('common.notAvailable')
     }
 
-    const quarterlyRows = computed(() => quarterlyData.value.map(q => ({
-      quarter: q.quarter,
-      label: quarterLabel(q.quarter),
-      ordersText: formatInteger(q.total_orders),
-      revenueText: money(q.total_revenue),
-      avgText: money(q.avg_order_value),
-      fulfillmentText: formatRate(q.fulfillment_rate),
-      fulfillmentClass: fulfillmentClass(q.fulfillment_rate)
-    })))
+    const quarterlyRows = computed(() =>
+      quarterlyData.value.map((q) => ({
+        quarter: q.quarter,
+        label: quarterLabel(q.quarter),
+        ordersText: formatInteger(q.total_orders),
+        revenueText: money(q.total_revenue),
+        avgText: money(q.avg_order_value),
+        fulfillmentText: formatRate(q.fulfillment_rate),
+        fulfillmentClass: fulfillmentClass(q.fulfillment_rate),
+      }))
+    )
 
     // Chronological order regardless of API order; rows without a month are dropped.
-    const sortedMonthly = computed(() => monthlyData.value
-      .filter(m => m && typeof m.month === 'string')
-      .slice()
-      .sort((a, b) => a.month.localeCompare(b.month)))
+    const sortedMonthly = computed(() =>
+      monthlyData.value
+        .filter((m) => m && typeof m.month === 'string')
+        .slice()
+        .sort((a, b) => a.month.localeCompare(b.month))
+    )
 
-    const maxRevenue = computed(() => Math.max(0, ...sortedMonthly.value.map(m => toNumber(m.revenue))))
+    const maxRevenue = computed(() => Math.max(0, ...sortedMonthly.value.map((m) => toNumber(m.revenue))))
 
-    const monthlyRows = computed(() => sortedMonthly.value.map((m, index) => {
-      const revenue = toNumber(m.revenue)
-      const previous = index > 0 ? toNumber(sortedMonthly.value[index - 1].revenue) : null
-      const label = monthLabel(m.month)
-      const revenueText = money(revenue)
+    const monthlyRows = computed(() =>
+      sortedMonthly.value.map((m, index) => {
+        const revenue = toNumber(m.revenue)
+        const previous = index > 0 ? toNumber(sortedMonthly.value[index - 1].revenue) : null
+        const label = monthLabel(m.month)
+        const revenueText = money(revenue)
 
-      let changeText = t('common.notAvailable')
-      let growthText = t('common.notAvailable')
-      let changeClass = ''
-      if (previous !== null) {
-        const change = revenue - previous
-        changeText = change > 0 ? `+${money(change)}` : money(change)
-        changeClass = change > 0 ? 'positive-change' : change < 0 ? 'negative-change' : ''
-        if (previous !== 0) {
-          const rate = (change / previous) * 100
-          growthText = `${rate > 0 ? '+' : ''}${rate.toFixed(1)}%`
+        let changeText = t('common.notAvailable')
+        let growthText = t('common.notAvailable')
+        let changeClass = ''
+        if (previous !== null) {
+          const change = revenue - previous
+          changeText = change > 0 ? `+${money(change)}` : money(change)
+          changeClass = change > 0 ? 'positive-change' : change < 0 ? 'negative-change' : ''
+          if (previous !== 0) {
+            const rate = (change / previous) * 100
+            growthText = `${rate > 0 ? '+' : ''}${rate.toFixed(1)}%`
+          }
         }
-      }
 
-      return {
-        month: m.month,
-        label,
-        revenue,
-        ordersText: formatInteger(m.order_count),
-        revenueText,
-        barHeight: maxRevenue.value > 0 ? (Math.max(0, revenue) / maxRevenue.value) * BAR_MAX_PX : 0,
-        barTitle: `${label}: ${revenueText}`,
-        changeText,
-        growthText,
-        changeClass
-      }
-    }))
+        return {
+          month: m.month,
+          label,
+          revenue,
+          ordersText: formatInteger(m.order_count),
+          revenueText,
+          barHeight: maxRevenue.value > 0 ? (Math.max(0, revenue) / maxRevenue.value) * BAR_MAX_PX : 0,
+          barTitle: `${label}: ${revenueText}`,
+          changeText,
+          growthText,
+          changeClass,
+        }
+      })
+    )
 
-    const trendChartLabel = computed(() => t('reports.monthlyTrend.chartLabel', {
-      summary: monthlyRows.value.map(m => m.barTitle).join('; ')
-    }))
+    const trendChartLabel = computed(() =>
+      t('reports.monthlyTrend.chartLabel', {
+        summary: monthlyRows.value.map((m) => m.barTitle).join('; '),
+      })
+    )
 
     const summaryStats = computed(() => {
       let totalRevenue = 0
@@ -255,7 +261,7 @@ export default {
         totalRevenue,
         avgMonthlyRevenue: monthCount > 0 ? totalRevenue / monthCount : 0,
         totalOrders,
-        bestQuarter: best ? quarterLabel(best.quarter) : ''
+        bestQuarter: best ? quarterLabel(best.quarter) : '',
       }
     })
 
@@ -271,7 +277,7 @@ export default {
         const filters = getCurrentFilters()
         const [quarterly, monthly] = await Promise.all([
           api.getQuarterlyReports(filters, { signal }),
-          api.getMonthlyTrends(filters, { signal })
+          api.getMonthlyTrends(filters, { signal }),
         ])
         quarterlyData.value = Array.isArray(quarterly) ? quarterly : []
         monthlyData.value = Array.isArray(monthly) ? monthly : []
@@ -300,9 +306,9 @@ export default {
       quarterlyRows,
       monthlyRows,
       trendChartLabel,
-      summaryStats
+      summaryStats,
     }
-  }
+  },
 }
 </script>
 
@@ -397,7 +403,9 @@ tbody th[scope='row'] {
   width: 100%;
   background: var(--chart-1);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: height var(--duration) var(--ease), background-color var(--duration-fast) var(--ease);
+  transition:
+    height var(--duration) var(--ease),
+    background-color var(--duration-fast) var(--ease);
 }
 
 .bar:hover {
