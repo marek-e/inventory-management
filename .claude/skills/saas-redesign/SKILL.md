@@ -19,7 +19,7 @@ Paths:
 - **Design source of truth**: `DESIGN.md` at ROOT (layout, component patterns, token names) and `client/src/styles/tokens.css` (values), both versioned in the repo. Where `DESIGN.md` and this skill disagree, `DESIGN.md` wins. A new token or pattern goes into those files, never only into a component.
 - **Styles and markup only**: change `<template>`, `<style>`, route `meta`, locale files, and the new files named below. Script logic in views, `client/src/api.js`, the existing composables and `server/` stays identical. The only script changes allowed:
   - imports and calls of the new composables (`useTheme`, `useSidebar`, `useModalDismiss`), plus the refs those calls need
-  - `App.vue` imports and component registration
+  - imports and `components` registration of `@lucide/vue` icons and of the new components (`AppSidebar`, `AppToolbar`, `ThemeToggle`), in any file being redesigned; `App.vue` may also drop registrations of components that moved into the sidebar or toolbar
   - a color or size string literal that only feeds a `:style`/`:fill` binding, replaced by the equivalent `'var(--token)'` string
   - comments
 - **Tokens everywhere**: every color, space, radius, shadow, font size, weight, line height, duration, z-index and component size in `client/src` is `var(--…)`. Allowed literals: `0`, `1px`/`2px` hairlines, percentages, `fr`, and the breakpoints. A size that is not spacing (chart height, column width) gets a named token under "Component sizes" in `tokens.css`. `--space-*` is for gaps and padding only, never arithmetic like `calc(var(--space-16) * 5)`.
@@ -48,7 +48,10 @@ Paths:
 | `modals` | every modal component |
 | `final` | sweep, review, fixes, dark-ready switch |
 
-View phases are independent of each other. You may delegate all `view-*` edits in parallel, one subagent per view, with each subagent forbidden to edit `styles/`, `locales/` and `components/`. Then gate and commit them one at a time, in route order.
+View phases touch disjoint files, so their *editing* may run in parallel while their gates and commits stay one at a time:
+1. Delegate every `view-*` edit at once, one subagent per view, each allowed to edit only its own view file and to report any token or i18n key it needs.
+2. When all have returned, copy each edited view to `SCRATCH/views/<Name>.vue`, then restore the originals with `git checkout -- client/src/views`. The working tree now matches the last commit again.
+3. In route order, for each view: copy its file back, add the tokens and i18n keys it reported, run the gate, fix within that file, and commit. Each gate then checks exactly the state its commit records.
 
 ## Phase 0: Preflight (every run; no commit)
 
