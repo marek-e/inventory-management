@@ -45,7 +45,15 @@ grep "Tool: Bash" .claude/logs/*.log
 **Requirements**:
 - Optional: `jq` for better JSON formatting (`brew install jq` on macOS)
 
-### 2. User Prompt Submit Hook (`user-prompt-submit.sh`)
+### 2. Prettier Formatter (`format-with-prettier.sh`)
+
+**Purpose**: Formats every file Claude writes or edits under `client/` with Prettier.
+
+**Trigger**: `PostToolUse` on `Edit`, `MultiEdit` and `Write`, configured in `.claude/settings.json`.
+
+**Requirements**: `npm install` in `client/` (the hook uses `client/node_modules/.bin/prettier` and skips with a warning if it is missing). Config lives in `client/.prettierrc.json`; CI runs the same check in `.github/workflows/format.yml`.
+
+### 3. User Prompt Submit Hook (`user-prompt-submit.sh`)
 
 **Purpose**: Runs pre-commit linting checks when Claude creates commits.
 
