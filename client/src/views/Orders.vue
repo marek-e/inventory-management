@@ -1,13 +1,10 @@
 <template>
   <div class="orders">
-    <div class="page-header">
-      <h2>{{ t('orders.title') }}</h2>
-      <p>{{ t('orders.description') }}</p>
-    </div>
+    <p class="page-subtitle">{{ t('orders.description') }}</p>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <div v-else class="orders-content">
       <div class="stats-grid">
         <div class="stat-card success">
           <div class="stat-label">{{ t('status.delivered') }}</div>
@@ -54,6 +51,7 @@
                 <td class="col-items">
                   <details class="items-details">
                     <summary class="items-summary">
+                      <ChevronRight class="icon chevron" aria-hidden="true" />
                       {{ t('orders.itemsCount', { count: order.items.length }) }}
                     </summary>
                     <div class="items-dropdown">
@@ -99,6 +97,7 @@
                 <td class="col-items">
                   <details class="items-details">
                     <summary class="items-summary">
+                      <ChevronRight class="icon chevron" aria-hidden="true" />
                       {{ t('orders.itemsCount', { count: order.items.length }) }}
                     </summary>
                     <div class="items-dropdown">
@@ -131,10 +130,12 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { ChevronRight } from '@lucide/vue'
 import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
+  components: { ChevronRight },
   setup() {
     const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
@@ -241,98 +242,102 @@ export default {
 </script>
 
 <style scoped>
-/* Fixed table layout to prevent column shifting */
-.orders-table {
-  table-layout: fixed;
-  width: 100%;
+.orders,
+.orders-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
+.orders-content > .stats-grid,
+.orders-content > .card {
+  margin-bottom: 0;
 }
 
-.col-customer {
-  width: 180px;
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
 }
 
-.col-items {
-  width: 200px;
-}
-
+.col-date,
+.col-lead,
+.col-value,
+.col-order-number,
 .col-status {
-  width: 130px;
+  white-space: nowrap;
 }
 
-.col-date {
-  width: 140px;
+th.col-value,
+td.col-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.col-value {
-  width: 120px;
-}
-
-.col-lead {
-  width: 110px;
-}
-
-/* Items details styling */
+/* Items details */
 .items-details {
   position: relative;
 }
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
-  font-weight: 500;
+  color: var(--color-accent-text);
+  font-weight: var(--weight-medium);
   list-style: none;
   user-select: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .items-summary::-webkit-details-marker {
   display: none;
 }
 
-.items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
-}
-
-.items-details[open] .items-summary::before {
-  transform: rotate(90deg);
-}
-
 .items-summary:hover {
-  color: #2563eb;
   text-decoration: underline;
 }
 
-/* Dropdown container */
+.items-summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+}
+
+.chevron {
+  transition: transform var(--duration) var(--ease);
+}
+
+.items-details[open] .chevron {
+  transform: rotate(90deg);
+}
+
 .items-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  margin-top: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3);
+  z-index: var(--z-raised);
+  min-width: var(--popover-width);
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item-entry:last-child {
@@ -340,13 +345,13 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 </style>
