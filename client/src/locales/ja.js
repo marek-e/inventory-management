@@ -11,7 +11,7 @@ export default {
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム',
     mainLabel: 'メイン',
-    skipToContent: 'メインコンテンツへスキップ'
+    skipToContent: 'メインコンテンツへスキップ',
   },
 
   // Reports
@@ -25,11 +25,11 @@ export default {
       totalOrders: '総注文数',
       totalRevenue: '総売上',
       avgOrderValue: '平均注文額',
-      fulfillmentRate: '納品完了率'
+      fulfillmentRate: '納品完了率',
     },
     monthlyTrend: {
       title: '月次売上推移',
-      chartLabel: '月別売上。{summary}'
+      chartLabel: '月別売上。{summary}',
     },
     monthOverMonth: {
       title: '前月比分析',
@@ -37,14 +37,14 @@ export default {
       orders: '注文数',
       revenue: '売上',
       change: '増減額',
-      growthRate: '成長率'
+      growthRate: '成長率',
     },
     summary: {
       totalRevenue: '総売上',
       avgMonthlyRevenue: '月平均売上',
       totalOrders: '総注文数',
-      bestQuarter: '最高業績の四半期'
-    }
+      bestQuarter: '最高業績の四半期',
+    },
   },
 
   // App shell
@@ -53,7 +53,7 @@ export default {
     expandSidebar: 'サイドバーを展開',
     openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',
-    mainNavigation: 'メインナビゲーション'
+    mainNavigation: 'メインナビゲーション',
   },
 
   // Theme
@@ -62,7 +62,7 @@ export default {
     light: 'ライト',
     dark: 'ダーク',
     system: 'システム',
-    current: 'テーマ: {theme}'
+    current: 'テーマ: {theme}',
   },
 
   // Dashboard
@@ -80,10 +80,10 @@ export default {
       revenueYTD: '収益（注文）年初来',
       revenueMTD: '収益（注文）月初来',
       avgProcessingTime: '平均処理時間（日）',
-      goal: '目標'
+      goal: '目標',
     },
     summary: {
-      title: '概要'
+      title: '概要',
     },
     orderHealth: {
       title: '注文状況',
@@ -93,13 +93,13 @@ export default {
       onTimeRate: '定時配達率',
       avgFulfillmentDays: '平均履行日数',
       total: '合計',
-      chartLabel: '注文ステータスの内訳（合計{total}件）：{parts}'
+      chartLabel: '注文ステータスの内訳（合計{total}件）：{parts}',
     },
     ordersByMonth: {
-      title: '月別注文数'
+      title: '月別注文数',
     },
     inventoryValue: {
-      title: 'カテゴリ別在庫価値'
+      title: 'カテゴリ別在庫価値',
     },
     inventoryShortages: {
       title: '在庫不足',
@@ -120,7 +120,7 @@ export default {
       viewPO: '発注書表示',
       createPOFor: '注文{id}の発注書作成',
       viewPOFor: '注文{id}の発注書表示',
-      viewDetails: '注文{id}の不足詳細を表示'
+      viewDetails: '注文{id}の不足詳細を表示',
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -135,8 +135,8 @@ export default {
       inStock: '在庫あり',
       lowStock: '在庫僅少',
       unknown: '不明',
-      viewDetails: '{name}の詳細を表示'
-    }
+      viewDetails: '{name}の詳細を表示',
+    },
   },
 
   // Inventory
@@ -167,8 +167,8 @@ export default {
       unitPrice: '単価',
       totalValue: '総価値',
       location: '場所',
-      status: 'ステータス'
-    }
+      status: 'ステータス',
+    },
   },
 
   // Orders
@@ -190,7 +190,7 @@ export default {
       statusSubmitted: '送信済み',
       leadTimeDays: '{days}日',
       empty: '送信済みの補充発注はまだありません',
-      loadError: '送信済み発注の読み込みに失敗しました。'
+      loadError: '送信済み発注の読み込みに失敗しました。',
     },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
@@ -212,8 +212,8 @@ export default {
       totalValue: '合計金額',
       status: 'ステータス',
       expectedDelivery: '予定配達日',
-      actualDelivery: '実際の配達日'
-    }
+      actualDelivery: '実際の配達日',
+    },
   },
 
   // 補充発注
@@ -235,7 +235,7 @@ export default {
       quantity: '推奨数量',
       unitCost: '単価',
       lineTotal: '小計',
-      leadTime: 'リードタイム'
+      leadTime: 'リードタイム',
     },
     partial: '一部',
     leadTimeDays: '{days}日',
@@ -246,7 +246,7 @@ export default {
     viewInOrders: '注文一覧で確認',
     loadError: '推奨品目の読み込みに失敗しました。',
     orderError: '発注に失敗しました。',
-    outOfDate: '推奨内容がこの予算に対して最新ではありません。予算を調整して再度お試しください。'
+    outOfDate: '推奨内容がこの予算に対して最新ではありません。予算を調整して再度お試しください。',
   },
 
   // Finance/Spending
@@ -265,18 +265,18 @@ export default {
     revenueVsCosts: {
       title: '月別収益対コスト',
       revenue: '収益',
-      costs: '総コスト'
+      costs: '総コスト',
     },
     monthlyCostFlow: {
       title: '月別コストフロー',
       procurement: '調達',
       operational: '運営',
       labor: '人件費',
-      overhead: '間接費'
+      overhead: '間接費',
     },
     categorySpending: {
       title: 'カテゴリ別支出',
-      ofTotal: '全体の'
+      ofTotal: '全体の',
     },
     transactions: {
       title: '最近の取引',
@@ -290,7 +290,7 @@ export default {
       warehouse: '倉庫',
       detailTitle: '取引 {id}',
       viewDetails: '取引 {id} の詳細を表示',
-      empty: 'この期間の取引はありません。'
+      empty: 'この期間の取引はありません。',
     },
     valueLabel: '{label}: {value}',
     chartRevenueSummary: '月別の収益と総コスト。{summary}',
@@ -301,14 +301,14 @@ export default {
     transactionTypes: {
       purchase: '購入',
       operational: '運営',
-      overhead: '間接費'
+      overhead: '間接費',
     },
     transactionCategories: {
       operational: '運営',
       labor: '人件費',
       overhead: '間接費',
-      widgets: 'ウィジェット'
-    }
+      widgets: 'ウィジェット',
+    },
   },
 
   // Demand Forecast
@@ -333,8 +333,8 @@ export default {
       forecastedDemand: '予測需要',
       change: '変化',
       trend: 'トレンド',
-      period: '期間'
-    }
+      period: '期間',
+    },
   },
 
   // Filters
@@ -346,7 +346,7 @@ export default {
     all: 'すべて',
     allMonths: 'すべての月',
     title: 'フィルター',
-    reset: 'フィルターをリセット'
+    reset: 'フィルターをリセット',
   },
 
   // Statuses
@@ -357,21 +357,21 @@ export default {
     backordered: 'バックオーダー',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
-    adequate: '適量'
+    adequate: '適量',
   },
 
   // Trends
   trends: {
     increasing: '増加',
     stable: '安定',
-    decreasing: '減少'
+    decreasing: '減少',
   },
 
   // Priority
   priority: {
     high: '高',
     medium: '中',
-    low: '低'
+    low: '低',
   },
 
   // Categories
@@ -380,7 +380,7 @@ export default {
     sensors: 'センサー',
     actuators: 'アクチュエータ',
     controllers: 'コントローラー',
-    powerSupplies: '電源'
+    powerSupplies: '電源',
   },
 
   // Spending Categories
@@ -388,14 +388,14 @@ export default {
     rawMaterials: '原材料',
     components: '部品',
     equipment: '設備',
-    consumables: '消耗品'
+    consumables: '消耗品',
   },
 
   // Warehouses
   warehouses: {
     sanFrancisco: 'サンフランシスコ',
     london: 'ロンドン',
-    tokyo: '東京'
+    tokyo: '東京',
   },
 
   // Months
@@ -422,7 +422,7 @@ export default {
     september: '9月',
     october: '10月',
     november: '11月',
-    december: '12月'
+    december: '12月',
   },
 
   // Profile Menu
@@ -434,7 +434,7 @@ export default {
     menuLabel: 'アカウント',
     pendingTasks: '未完了のタスク {count} 件',
     pendingTasks_one: '未完了のタスク 1 件',
-    logoutNotice: 'このデモではログアウトできません。実際のアプリではセッションを終了し、サインイン画面に戻ります。'
+    logoutNotice: 'このデモではログアウトできません。実際のアプリではセッションを終了し、サインイン画面に戻ります。',
   },
 
   // Profile Details Modal
@@ -446,7 +446,7 @@ export default {
     phone: '電話番号',
     joinDate: '入社日',
     employeeId: '社員ID',
-    close: '閉じる'
+    close: '閉じる',
   },
 
   // Tasks Modal
@@ -468,14 +468,14 @@ export default {
       tomorrow: '明日',
       yesterday: '昨日',
       daysAgo: '{count}日前',
-      inDays: '{count}日後'
+      inDays: '{count}日後',
     },
     status: {
       completed: '完了',
       overdue: '期限超過',
       dueSoon: 'もうすぐ期限',
-      upcoming: '予定'
-    }
+      upcoming: '予定',
+    },
   },
 
   // Language
@@ -483,7 +483,7 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択',
-    buttonLabel: '言語: {name}'
+    buttonLabel: '言語: {name}',
   },
 
   // Purchase orders
@@ -518,7 +518,7 @@ export default {
       pending: '保留中',
       ordered: '発注済み',
       received: '入荷済み',
-      cancelled: 'キャンセル'
+      cancelled: 'キャンセル',
     },
     validation: {
       supplierRequired: '仕入先名を入力してください。',
@@ -528,8 +528,8 @@ export default {
       unitCostMax: '単価は{max}以下で入力してください。',
       dateRequired: '納品予定日を選択してください。',
       datePast: '納品予定日に過去の日付は指定できません。',
-      notesTooLong: '備考は{max}文字以内で入力してください。'
-    }
+      notesTooLong: '備考は{max}文字以内で入力してください。',
+    },
   },
   modals: {
     location: '保管場所',
@@ -551,7 +551,7 @@ export default {
       itemSku: '品目SKU',
       quantityNeeded: '必要数量',
       quantityAvailable: '在庫数量',
-      expectedDate: '入荷予定日'
+      expectedDate: '入荷予定日',
     },
     cost: {
       title: '{month}のコスト内訳',
@@ -560,7 +560,7 @@ export default {
       operational: '運営',
       labor: '人件費',
       overhead: '間接費',
-      percentOfTotal: '全体の{percent}%'
+      percentOfTotal: '全体の{percent}%',
     },
     inventory: {
       title: '在庫品目の詳細',
@@ -569,7 +569,7 @@ export default {
       vsReorderPoint: '発注点比',
       unitsRemaining: '発注点までの余裕',
       unitCost: '単価',
-      totalValue: '在庫金額'
+      totalValue: '在庫金額',
     },
     product: {
       title: '製品詳細',
@@ -577,8 +577,8 @@ export default {
       totalRevenue: '総売上',
       currentStock: '現在の在庫',
       firstOrderDate: '初回注文日',
-      stockStatus: '在庫ステータス'
-    }
+      stockStatus: '在庫ステータス',
+    },
   },
 
   // Common
@@ -599,7 +599,7 @@ export default {
     previous: '前へ',
     next: '次へ',
     pageOf: '{page} / {total} ページ',
-    showingRange: '{total} 件中 {from}–{to} 件を表示'
+    showingRange: '{total} 件中 {from}–{to} 件を表示',
   },
 
   errors: {
@@ -611,7 +611,7 @@ export default {
     tooLarge: 'リクエストが大きすぎます。',
     conflict: '現在の状態と競合しています: {detail}',
     loadFailed: 'データの読み込みに失敗しました。',
-    saveFailed: '変更の保存に失敗しました。'
+    saveFailed: '変更の保存に失敗しました。',
   },
 
   // Product Names
@@ -647,7 +647,7 @@ export default {
     '48V DC Power Supply Unit': '48V DC電源ユニット',
     'USB-C PD 100W Power Supply': 'USB-C PD 100W電源',
     'Battery Backup Power Supply': 'バッテリバックアップ電源',
-    'Adjustable Bench Power Supply': '可変ベンチ電源'
+    'Adjustable Bench Power Supply': '可変ベンチ電源',
   },
 
   // Customer Names
@@ -665,6 +665,6 @@ export default {
     'Advanced Components Inc': 'アドバンストコンポーネンツ',
     'Premier Industries': 'プレミア工業',
     'Stellar Components Ltd': 'ステラコンポーネンツ',
-    'Dynamic Systems Ltd': 'ダイナミックシステムズ'
-  }
+    'Dynamic Systems Ltd': 'ダイナミックシステムズ',
+  },
 }

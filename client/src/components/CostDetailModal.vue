@@ -44,12 +44,12 @@ const { t, currentCurrency } = useI18n()
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   costData: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 })
 
 const emit = defineEmits(['close'])
@@ -59,7 +59,7 @@ const ICONS = {
   procurement: ShoppingCart,
   operational: Clock,
   labor: Users,
-  overhead: Building2
+  overhead: Building2,
 }
 const COST_KEYS = ['procurement', 'operational', 'labor', 'overhead']
 
@@ -70,15 +70,17 @@ const amountOf = (key) => {
 
 const totalCosts = computed(() => COST_KEYS.reduce((sum, key) => sum + amountOf(key), 0))
 
-const breakdown = computed(() => COST_KEYS.map((key) => {
-  const amount = amountOf(key)
-  return {
-    key,
-    amount,
-    icon: markRaw(ICONS[key]),
-    percent: totalCosts.value === 0 ? '0.0' : ((amount / totalCosts.value) * 100).toFixed(1)
-  }
-}))
+const breakdown = computed(() =>
+  COST_KEYS.map((key) => {
+    const amount = amountOf(key)
+    return {
+      key,
+      amount,
+      icon: markRaw(ICONS[key]),
+      percent: totalCosts.value === 0 ? '0.0' : ((amount / totalCosts.value) * 100).toFixed(1),
+    }
+  })
+)
 
 // Spending data uses short English month names ("Jan").
 const translateMonth = (month) => {

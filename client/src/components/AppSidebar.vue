@@ -9,7 +9,9 @@
     >
       <div class="brand">
         <template v-if="isCollapsed">
-          <span class="monogram" :title="t('nav.companyName')" :aria-label="t('nav.companyName')" role="img">{{ monogram }}</span>
+          <span class="monogram" :title="t('nav.companyName')" :aria-label="t('nav.companyName')" role="img">{{
+            monogram
+          }}</span>
         </template>
         <template v-else>
           <span class="brand-name">{{ t('nav.companyName') }}</span>
@@ -78,7 +80,7 @@ import {
   BarChart3,
   PanelLeft,
   PanelLeftClose,
-  X
+  X,
 } from '@lucide/vue'
 import ThemeToggle from './ThemeToggle.vue'
 import LanguageSwitcher from './LanguageSwitcher.vue'
@@ -88,7 +90,8 @@ import { useSidebar } from '../composables/useSidebar'
 
 defineEmits(['show-profile-details', 'show-tasks'])
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 const icons = { LayoutDashboard, Package, ShoppingCart, Wallet, TrendingUp, PackagePlus, BarChart3 }
 
@@ -171,9 +174,12 @@ watch(drawerOpen, async (open) => {
 })
 
 // Navigation closes the drawer and returns focus to the hamburger
-watch(() => route.fullPath, () => {
-  if (drawerOpen.value) closeDrawer(true)
-})
+watch(
+  () => route.fullPath,
+  () => {
+    if (drawerOpen.value) closeDrawer(true)
+  }
+)
 
 onMounted(() => {
   media.addEventListener('change', onMediaChange)
@@ -271,7 +277,9 @@ onBeforeUnmount(() => {
   font-size: var(--text-base);
   font-weight: var(--weight-medium);
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
 .sidebar.collapsed .nav-item {
@@ -377,13 +385,17 @@ onBeforeUnmount(() => {
     z-index: var(--z-drawer);
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform var(--duration) var(--ease), visibility 0s linear var(--duration);
+    transition:
+      transform var(--duration) var(--ease),
+      visibility 0s linear var(--duration);
   }
 
   .sidebar.drawer-open {
     transform: translateX(0);
     visibility: visible;
-    transition: transform var(--duration) var(--ease), visibility 0s;
+    transition:
+      transform var(--duration) var(--ease),
+      visibility 0s;
   }
 }
 </style>

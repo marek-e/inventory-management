@@ -51,7 +51,7 @@ import { useModalDismiss } from '../composables/useModalDismiss'
 const props = defineProps({
   open: { type: Boolean, required: true },
   title: { type: String, default: '' },
-  wide: { type: Boolean, default: false }
+  wide: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['close'])
@@ -79,7 +79,11 @@ const unlockScroll = () => {
   if (--lockCount === 0) document.body.style.overflow = savedOverflow
 }
 
-watch(() => props.open, (isOpen) => (isOpen ? lockScroll() : unlockScroll()), { immediate: true })
+watch(
+  () => props.open,
+  (isOpen) => (isOpen ? lockScroll() : unlockScroll()),
+  { immediate: true }
+)
 onBeforeUnmount(unlockScroll)
 </script>
 
@@ -156,7 +160,9 @@ onBeforeUnmount(unlockScroll)
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
-  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
 .base-modal-close:hover {

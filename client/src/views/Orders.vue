@@ -32,7 +32,9 @@
               <td colspan="7" class="empty-cell">{{ t('orders.submittedOrders.empty') }}</td>
             </tr>
             <tr v-for="order in restockOrders" :key="order.id">
-              <td class="col-order-number nowrap"><strong>{{ order.order_number }}</strong></td>
+              <td class="col-order-number nowrap">
+                <strong>{{ order.order_number }}</strong>
+              </td>
               <td class="col-items">
                 <details class="items-details" @toggle="onItemsToggle(`r-${order.id}`, $event)">
                   <summary class="items-summary">
@@ -42,16 +44,25 @@
                   <div v-if="openItemIds.has(`r-${order.id}`)" class="items-dropdown">
                     <div v-for="item in order.items" :key="item.sku" class="item-entry">
                       <span class="item-name">{{ translateProductName(item.name) }}</span>
-                      <span class="item-meta">{{ item.quantity }} &times; {{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</span>
+                      <span class="item-meta"
+                        >{{ item.quantity }} &times;
+                        {{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</span
+                      >
                     </div>
                   </div>
                 </details>
               </td>
               <td class="col-date nowrap">{{ fmtDate(order.submitted_date) }}</td>
-              <td class="col-lead nowrap">{{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}</td>
+              <td class="col-lead nowrap">
+                {{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}
+              </td>
               <td class="col-date nowrap">{{ fmtDate(order.expected_delivery) }}</td>
-              <td class="col-value nowrap"><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
-              <td class="col-status nowrap"><span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span></td>
+              <td class="col-value nowrap">
+                <strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong>
+              </td>
+              <td class="col-status nowrap">
+                <span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -93,12 +104,14 @@
                 <td colspan="7" class="empty-cell">{{ t('orders.empty') }}</td>
               </tr>
               <tr v-for="order in orders" :key="order.id">
-                <td class="col-order-number nowrap"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-order-number nowrap">
+                  <strong>{{ order.order_number }}</strong>
+                </td>
                 <td class="col-customer">{{ translateCustomerName(order.customer) }}</td>
                 <td class="col-items">
                   <details class="items-details" @toggle="onItemsToggle(`o-${order.id}`, $event)">
                     <summary class="items-summary">
-                    <ChevronRight class="icon chevron" aria-hidden="true" />
+                      <ChevronRight class="icon chevron" aria-hidden="true" />
                       {{ t('orders.itemsCount', { count: order.items.length }) }}
                     </summary>
                     <!-- Line items are only rendered while the disclosure is open -->
@@ -106,7 +119,10 @@
                       <!-- Static list that never reorders; an order can repeat a SKU, so the position disambiguates -->
                       <div v-for="(item, idx) in order.items" :key="`${item.sku}-${idx}`" class="item-entry">
                         <span class="item-name">{{ translateProductName(item.name) }}</span>
-                        <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} &times; {{ formatCurrencyWithDecimals(item.unit_price, currentCurrency, 2) }}</span>
+                        <span class="item-meta"
+                          >{{ t('orders.quantity') }}: {{ item.quantity }} &times;
+                          {{ formatCurrencyWithDecimals(item.unit_price, currentCurrency, 2) }}</span
+                        >
                       </div>
                     </div>
                   </details>
@@ -118,7 +134,9 @@
                 </td>
                 <td class="col-date nowrap">{{ fmtDate(order.order_date) }}</td>
                 <td class="col-date nowrap">{{ fmtDate(order.expected_delivery) }}</td>
-                <td class="col-value nowrap"><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
+                <td class="col-value nowrap">
+                  <strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -134,7 +152,9 @@
             >
               {{ t('common.previous') }}
             </button>
-            <span class="pagination-page" aria-live="polite">{{ t('common.pageOf', { page, total: totalPages }) }}</span>
+            <span class="pagination-page" aria-live="polite">{{
+              t('common.pageOf', { page, total: totalPages })
+            }}</span>
             <button
               type="button"
               class="btn btn-secondary"
@@ -165,14 +185,14 @@ const STATUS_CARDS = [
   { status: 'delivered', variant: 'success' },
   { status: 'shipped', variant: 'info' },
   { status: 'processing', variant: 'warning' },
-  { status: 'backordered', variant: 'danger' }
+  { status: 'backordered', variant: 'danger' },
 ]
 
 const STATUS_CLASS = {
   Delivered: 'success',
   Shipped: 'info',
   Processing: 'warning',
-  Backordered: 'danger'
+  Backordered: 'danger',
 }
 
 export default {
@@ -196,13 +216,7 @@ export default {
     // Ids of the item disclosures that are open; line items render only for these
     const openItemIds = shallowRef(new Set())
 
-    const {
-      selectedPeriod,
-      selectedLocation,
-      selectedCategory,
-      selectedStatus,
-      getCurrentFilters
-    } = useFilters()
+    const { selectedPeriod, selectedLocation, selectedCategory, selectedStatus, getCurrentFilters } = useFilters()
 
     const notAvailable = computed(() => t('common.notAvailable'))
     const fmtDate = (value) => formatDate(value, currentLocale.value, DATE_SHORT, notAvailable.value)
@@ -231,7 +245,7 @@ export default {
         const filters = getCurrentFilters()
         const [pageResult, stats] = await Promise.all([
           api.getOrdersPage(filters, { limit: PAGE_SIZE, offset: (page.value - 1) * PAGE_SIZE, signal }),
-          withStats ? api.getDashboardOrderStats(filters, { signal }) : null
+          withStats ? api.getDashboardOrderStats(filters, { signal }) : null,
         ])
         if (signal.aborted) return
         orders.value = pageResult.items
@@ -327,9 +341,9 @@ export default {
       goToPage,
       onItemsToggle,
       translateProductName,
-      translateCustomerName
+      translateCustomerName,
     }
-  }
+  },
 }
 </script>
 

@@ -47,6 +47,10 @@ uv run python main.py
 # Frontend
 cd client
 npm install && npm run dev
+
+# Formatting (Prettier, client/ only; also runs via Claude hook and CI)
+npm run format        # write
+npm run format:check  # verify
 ```
 
 ## Key Patterns

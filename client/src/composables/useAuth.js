@@ -9,7 +9,7 @@ const baseUserData = {
   email: 'john.doe@example.com',
   phone: '+1 (555) 010-0199',
   avatar: null,
-  joinDate: '2022-03-15'
+  joinDate: '2022-03-15',
 }
 
 // Mock tasks: the mutable state (status, removal) lives in one ref so it
@@ -20,29 +20,29 @@ const mockTasks = ref([
     title: { en: 'Review Q4 inventory levels', ja: '第4四半期の在庫レベルを確認' },
     priority: 'high',
     dueDate: '2025-10-08',
-    status: 'pending'
+    status: 'pending',
   },
   {
     id: 2,
     title: { en: 'Approve Tokyo warehouse orders', ja: '東京倉庫の注文を承認' },
     priority: 'medium',
     dueDate: '2025-10-06',
-    status: 'pending'
+    status: 'pending',
   },
   {
     id: 3,
     title: { en: 'Update reorder points for Circuit Boards', ja: '回路基板の再注文点を更新' },
     priority: 'medium',
     dueDate: '2025-10-10',
-    status: 'pending'
+    status: 'pending',
   },
   {
     id: 4,
     title: { en: 'Review monthly spending report', ja: '月次支出レポートを確認' },
     priority: 'low',
     dueDate: '2025-10-15',
-    status: 'pending'
-  }
+    status: 'pending',
+  },
 ])
 
 // Mock current user data with language-aware fields
@@ -59,25 +59,25 @@ const createCurrentUser = () => {
       jobTitle: isJapanese ? 'オペレーションマネージャー' : 'Operations Manager',
       department: isJapanese ? 'サプライチェーン運営部' : 'Supply Chain Operations',
       location: isJapanese ? 'サンフランシスコ' : 'San Francisco',
-      tasks: mockTasks.value.map(task => ({
+      tasks: mockTasks.value.map((task) => ({
         ...task,
-        title: task.title[lang] || task.title.en
-      }))
+        title: task.title[lang] || task.title.en,
+      })),
     }
   })
 }
 
 const currentUser = createCurrentUser()
 
-const isMockTask = (taskId) => mockTasks.value.some(task => task.id === taskId)
+const isMockTask = (taskId) => mockTasks.value.some((task) => task.id === taskId)
 
 const toggleMockTask = (taskId) => {
-  const task = mockTasks.value.find(item => item.id === taskId)
+  const task = mockTasks.value.find((item) => item.id === taskId)
   if (task) task.status = task.status === 'pending' ? 'completed' : 'pending'
 }
 
 const removeMockTask = (taskId) => {
-  mockTasks.value = mockTasks.value.filter(task => task.id !== taskId)
+  mockTasks.value = mockTasks.value.filter((task) => task.id !== taskId)
 }
 
 export function useAuth() {
@@ -92,7 +92,7 @@ export function useAuth() {
   const getInitials = (name) => {
     return name
       .split(' ')
-      .map(n => n[0])
+      .map((n) => n[0])
       .join('')
       .toUpperCase()
   }
@@ -104,6 +104,6 @@ export function useAuth() {
     getInitials,
     isMockTask,
     toggleMockTask,
-    removeMockTask
+    removeMockTask,
   }
 }

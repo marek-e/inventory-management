@@ -11,7 +11,7 @@ export default {
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System',
     mainLabel: 'Main',
-    skipToContent: 'Skip to main content'
+    skipToContent: 'Skip to main content',
   },
 
   // Reports
@@ -25,11 +25,11 @@ export default {
       totalOrders: 'Total Orders',
       totalRevenue: 'Total Revenue',
       avgOrderValue: 'Avg Order Value',
-      fulfillmentRate: 'Fulfillment Rate'
+      fulfillmentRate: 'Fulfillment Rate',
     },
     monthlyTrend: {
       title: 'Monthly Revenue Trend',
-      chartLabel: 'Monthly revenue. {summary}'
+      chartLabel: 'Monthly revenue. {summary}',
     },
     monthOverMonth: {
       title: 'Month-over-Month Analysis',
@@ -37,14 +37,14 @@ export default {
       orders: 'Orders',
       revenue: 'Revenue',
       change: 'Change',
-      growthRate: 'Growth Rate'
+      growthRate: 'Growth Rate',
     },
     summary: {
       totalRevenue: 'Total Revenue',
       avgMonthlyRevenue: 'Avg Monthly Revenue',
       totalOrders: 'Total Orders',
-      bestQuarter: 'Best Performing Quarter'
-    }
+      bestQuarter: 'Best Performing Quarter',
+    },
   },
 
   // App shell
@@ -53,7 +53,7 @@ export default {
     expandSidebar: 'Expand sidebar',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
-    mainNavigation: 'Main navigation'
+    mainNavigation: 'Main navigation',
   },
 
   // Theme
@@ -62,7 +62,7 @@ export default {
     light: 'Light',
     dark: 'Dark',
     system: 'System',
-    current: 'Theme: {theme}'
+    current: 'Theme: {theme}',
   },
 
   // Dashboard
@@ -80,10 +80,10 @@ export default {
       revenueYTD: 'Revenue (Orders) YTD',
       revenueMTD: 'Revenue (Orders) MTD',
       avgProcessingTime: 'Avg Processing Time (Days)',
-      goal: 'Goal'
+      goal: 'Goal',
     },
     summary: {
-      title: 'Summary'
+      title: 'Summary',
     },
     orderHealth: {
       title: 'Order Health',
@@ -93,13 +93,13 @@ export default {
       onTimeRate: 'On-Time Rate',
       avgFulfillmentDays: 'Avg Fulfillment (Days)',
       total: 'Total',
-      chartLabel: 'Order status breakdown, {total} orders in total: {parts}'
+      chartLabel: 'Order status breakdown, {total} orders in total: {parts}',
     },
     ordersByMonth: {
-      title: 'Orders by Month'
+      title: 'Orders by Month',
     },
     inventoryValue: {
-      title: 'Inventory Value by Category'
+      title: 'Inventory Value by Category',
     },
     inventoryShortages: {
       title: 'Inventory Shortages',
@@ -120,7 +120,7 @@ export default {
       viewPO: 'View PO',
       createPOFor: 'Create PO for order {id}',
       viewPOFor: 'View PO for order {id}',
-      viewDetails: 'View shortage details for order {id}'
+      viewDetails: 'View shortage details for order {id}',
     },
     topProducts: {
       title: 'Top Products by Revenue',
@@ -135,8 +135,8 @@ export default {
       inStock: 'In Stock',
       lowStock: 'Low Stock',
       unknown: 'Unknown',
-      viewDetails: 'View details for {name}'
-    }
+      viewDetails: 'View details for {name}',
+    },
   },
 
   // Inventory
@@ -167,8 +167,8 @@ export default {
       unitPrice: 'Unit Price',
       totalValue: 'Total Value',
       location: 'Location',
-      status: 'Status'
-    }
+      status: 'Status',
+    },
   },
 
   // Orders
@@ -190,7 +190,7 @@ export default {
       statusSubmitted: 'Submitted',
       leadTimeDays: '{days} days',
       empty: 'No submitted restocking orders yet',
-      loadError: 'Failed to load submitted orders.'
+      loadError: 'Failed to load submitted orders.',
     },
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
@@ -212,8 +212,8 @@ export default {
       totalValue: 'Total Value',
       status: 'Status',
       expectedDelivery: 'Expected Delivery',
-      actualDelivery: 'Actual Delivery'
-    }
+      actualDelivery: 'Actual Delivery',
+    },
   },
 
   // Restocking
@@ -235,7 +235,7 @@ export default {
       quantity: 'Recommended Qty',
       unitCost: 'Unit Cost',
       lineTotal: 'Line Total',
-      leadTime: 'Lead Time'
+      leadTime: 'Lead Time',
     },
     partial: 'Partial',
     leadTimeDays: '{days} days',
@@ -246,7 +246,7 @@ export default {
     viewInOrders: 'View in Orders',
     loadError: 'Failed to load recommendations.',
     orderError: 'Failed to place the order.',
-    outOfDate: 'Recommendations are out of date for this budget. Adjust the budget and try again.'
+    outOfDate: 'Recommendations are out of date for this budget. Adjust the budget and try again.',
   },
 
   // Finance/Spending
@@ -265,18 +265,18 @@ export default {
     revenueVsCosts: {
       title: 'Monthly Revenue vs Costs',
       revenue: 'Revenue',
-      costs: 'Total Costs'
+      costs: 'Total Costs',
     },
     monthlyCostFlow: {
       title: 'Monthly Cost Flow',
       procurement: 'Procurement',
       operational: 'Operational',
       labor: 'Labor',
-      overhead: 'Overhead'
+      overhead: 'Overhead',
     },
     categorySpending: {
       title: 'Spending by Category',
-      ofTotal: 'of total'
+      ofTotal: 'of total',
     },
     transactions: {
       title: 'Recent Transactions',
@@ -290,7 +290,7 @@ export default {
       warehouse: 'Warehouse',
       detailTitle: 'Transaction {id}',
       viewDetails: 'View details of transaction {id}',
-      empty: 'No transactions in this period.'
+      empty: 'No transactions in this period.',
     },
     valueLabel: '{label}: {value}',
     chartRevenueSummary: 'Monthly revenue and total costs. {summary}',
@@ -301,14 +301,14 @@ export default {
     transactionTypes: {
       purchase: 'Purchase',
       operational: 'Operational',
-      overhead: 'Overhead'
+      overhead: 'Overhead',
     },
     transactionCategories: {
       operational: 'Operational',
       labor: 'Labor',
       overhead: 'Overhead',
-      widgets: 'Widgets'
-    }
+      widgets: 'Widgets',
+    },
   },
 
   // Demand Forecast
@@ -335,8 +335,8 @@ export default {
       forecastedDemand: 'Forecasted Demand',
       change: 'Change',
       trend: 'Trend',
-      period: 'Period'
-    }
+      period: 'Period',
+    },
   },
 
   // Filters
@@ -348,7 +348,7 @@ export default {
     all: 'All',
     allMonths: 'All Months',
     title: 'Filters',
-    reset: 'Reset filters'
+    reset: 'Reset filters',
   },
 
   // Statuses
@@ -359,21 +359,21 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
   },
 
   // Trends
   trends: {
     increasing: 'increasing',
     stable: 'stable',
-    decreasing: 'decreasing'
+    decreasing: 'decreasing',
   },
 
   // Priority
   priority: {
     high: 'High',
     medium: 'Medium',
-    low: 'Low'
+    low: 'Low',
   },
 
   // Categories
@@ -382,7 +382,7 @@ export default {
     sensors: 'Sensors',
     actuators: 'Actuators',
     controllers: 'Controllers',
-    powerSupplies: 'Power Supplies'
+    powerSupplies: 'Power Supplies',
   },
 
   // Spending Categories
@@ -390,14 +390,14 @@ export default {
     rawMaterials: 'Raw Materials',
     components: 'Components',
     equipment: 'Equipment',
-    consumables: 'Consumables'
+    consumables: 'Consumables',
   },
 
   // Warehouses
   warehouses: {
     sanFrancisco: 'San Francisco',
     london: 'London',
-    tokyo: 'Tokyo'
+    tokyo: 'Tokyo',
   },
 
   // Months
@@ -424,7 +424,7 @@ export default {
     september: 'September',
     october: 'October',
     november: 'November',
-    december: 'December'
+    december: 'December',
   },
 
   // Profile Menu
@@ -436,7 +436,8 @@ export default {
     menuLabel: 'Account',
     pendingTasks: '{count} pending tasks',
     pendingTasks_one: '1 pending task',
-    logoutNotice: 'Logout is not available in this demo. A real app would end the session and return to the sign-in page.'
+    logoutNotice:
+      'Logout is not available in this demo. A real app would end the session and return to the sign-in page.',
   },
 
   // Profile Details Modal
@@ -448,7 +449,7 @@ export default {
     phone: 'Phone',
     joinDate: 'Join Date',
     employeeId: 'Employee ID',
-    close: 'Close'
+    close: 'Close',
   },
 
   // Tasks Modal
@@ -470,14 +471,14 @@ export default {
       tomorrow: 'tomorrow',
       yesterday: 'yesterday',
       daysAgo: '{count} days ago',
-      inDays: 'in {count} days'
+      inDays: 'in {count} days',
     },
     status: {
       completed: 'Completed',
       overdue: 'Overdue',
       dueSoon: 'Due Soon',
-      upcoming: 'Upcoming'
-    }
+      upcoming: 'Upcoming',
+    },
   },
 
   // Language
@@ -485,7 +486,7 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language',
-    buttonLabel: 'Language: {name}'
+    buttonLabel: 'Language: {name}',
   },
 
   // Purchase orders
@@ -521,7 +522,7 @@ export default {
       pending: 'Pending',
       ordered: 'Ordered',
       received: 'Received',
-      cancelled: 'Cancelled'
+      cancelled: 'Cancelled',
     },
     validation: {
       supplierRequired: 'Enter a supplier name.',
@@ -531,8 +532,8 @@ export default {
       unitCostMax: 'Unit cost cannot exceed {max}.',
       dateRequired: 'Choose an expected delivery date.',
       datePast: 'The expected delivery date cannot be in the past.',
-      notesTooLong: 'Notes must be {max} characters or fewer.'
-    }
+      notesTooLong: 'Notes must be {max} characters or fewer.',
+    },
   },
   modals: {
     location: 'Location',
@@ -556,7 +557,7 @@ export default {
       itemSku: 'Item SKU',
       quantityNeeded: 'Quantity Needed',
       quantityAvailable: 'Quantity Available',
-      expectedDate: 'Expected Date'
+      expectedDate: 'Expected Date',
     },
     cost: {
       title: '{month} Cost Breakdown',
@@ -565,7 +566,7 @@ export default {
       operational: 'Operational',
       labor: 'Labor',
       overhead: 'Overhead',
-      percentOfTotal: '{percent}% of total'
+      percentOfTotal: '{percent}% of total',
     },
     inventory: {
       title: 'Inventory Item Details',
@@ -574,7 +575,7 @@ export default {
       vsReorderPoint: 'vs. reorder point',
       unitsRemaining: 'Units Above Reorder Point',
       unitCost: 'Unit Cost',
-      totalValue: 'Total Value'
+      totalValue: 'Total Value',
     },
     product: {
       title: 'Product Details',
@@ -582,8 +583,8 @@ export default {
       totalRevenue: 'Total Revenue',
       currentStock: 'Current Stock',
       firstOrderDate: 'First Order Date',
-      stockStatus: 'Stock Status'
-    }
+      stockStatus: 'Stock Status',
+    },
   },
 
   // Common
@@ -604,7 +605,7 @@ export default {
     previous: 'Previous',
     next: 'Next',
     pageOf: 'Page {page} of {total}',
-    showingRange: 'Showing {from}–{to} of {total}'
+    showingRange: 'Showing {from}–{to} of {total}',
   },
 
   errors: {
@@ -616,6 +617,6 @@ export default {
     tooLarge: 'The request is too large.',
     conflict: 'This action conflicts with the current state: {detail}',
     loadFailed: 'Failed to load data.',
-    saveFailed: 'Failed to save changes.'
-  }
+    saveFailed: 'Failed to save changes.',
+  },
 }

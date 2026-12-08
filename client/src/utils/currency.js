@@ -7,7 +7,7 @@ const USD_TO_JPY = 150
 
 const CURRENCIES = {
   USD: { symbol: '$', locale: 'en-US', rate: 1 },
-  JPY: { symbol: '¥', locale: 'ja-JP', rate: USD_TO_JPY }
+  JPY: { symbol: '¥', locale: 'ja-JP', rate: USD_TO_JPY },
 }
 
 // Intl.NumberFormat is expensive to build; reuse one per locale + options.
@@ -54,7 +54,7 @@ export function formatCurrencyWithDecimals(amount, currency = 'USD', decimals = 
   const digits = currency === 'JPY' ? 0 : decimals
   const formatted = getFormatter(locale, {
     minimumFractionDigits: digits,
-    maximumFractionDigits: digits
+    maximumFractionDigits: digits,
   }).format(Math.abs(value))
   return withSymbol(value, symbol, formatted)
 }
@@ -65,7 +65,7 @@ export function formatCurrencyCompact(amount, currency = 'USD') {
   const value = convertAmount(amount, currency)
   const formatted = getFormatter(locale, {
     notation: 'compact',
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   }).format(Math.abs(value))
   return withSymbol(value, symbol, formatted)
 }

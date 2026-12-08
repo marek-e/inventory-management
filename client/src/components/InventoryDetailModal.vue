@@ -33,7 +33,9 @@
 
       <div class="info-item">
         <dt class="info-label">{{ t('modals.warehouse') }}</dt>
-        <dd class="info-value">{{ inventoryItem.warehouse ? translateWarehouse(inventoryItem.warehouse) : t('common.notAvailable') }}</dd>
+        <dd class="info-value">
+          {{ inventoryItem.warehouse ? translateWarehouse(inventoryItem.warehouse) : t('common.notAvailable') }}
+        </dd>
       </div>
 
       <div class="info-item">
@@ -91,12 +93,12 @@ const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n
 const props = defineProps({
   isOpen: {
     type: Boolean,
-    default: false
+    default: false,
   },
   inventoryItem: {
     type: Object,
-    default: null
-  }
+    default: null,
+  },
 })
 
 const emit = defineEmits(['close'])
@@ -132,7 +134,9 @@ const stockStatusLabel = computed(() => t(STATUS_KEYS[stockStatus.value]))
 const translateCategory = (category) => {
   if (!category) return ''
   const words = String(category).split(/\s+/)
-  const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('')
+  const camel = words
+    .map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+    .join('')
   const key = `categories.${camel}`
   const label = t(key)
   return label === key ? category : label
@@ -156,9 +160,18 @@ const close = () => {
   color: var(--color-info);
 }
 
-.icon-tile.success { background: var(--color-success-bg); color: var(--color-success); }
-.icon-tile.warning { background: var(--color-warning-bg); color: var(--color-warning); }
-.icon-tile.danger { background: var(--color-danger-bg); color: var(--color-danger); }
+.icon-tile.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.icon-tile.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+.icon-tile.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
 
 .icon-tile .tile-icon {
   width: var(--icon-size);
@@ -238,10 +251,18 @@ const close = () => {
   background: var(--color-surface-subtle);
 }
 
-.summary-card.info { background: var(--color-info-bg); }
-.summary-card.success { background: var(--color-success-bg); }
-.summary-card.warning { background: var(--color-warning-bg); }
-.summary-card.danger { background: var(--color-danger-bg); }
+.summary-card.info {
+  background: var(--color-info-bg);
+}
+.summary-card.success {
+  background: var(--color-success-bg);
+}
+.summary-card.warning {
+  background: var(--color-warning-bg);
+}
+.summary-card.danger {
+  background: var(--color-danger-bg);
+}
 
 .summary-label {
   font-size: var(--text-xs);
@@ -259,9 +280,15 @@ const close = () => {
   color: var(--color-text);
 }
 
-.summary-card.success .summary-value { color: var(--color-success-text); }
-.summary-card.warning .summary-value { color: var(--color-warning-text); }
-.summary-card.danger .summary-value { color: var(--color-danger-text); }
+.summary-card.success .summary-value {
+  color: var(--color-success-text);
+}
+.summary-card.warning .summary-value {
+  color: var(--color-warning-text);
+}
+.summary-card.danger .summary-value {
+  color: var(--color-danger-text);
+}
 
 .summary-subtitle {
   font-size: var(--text-xs);

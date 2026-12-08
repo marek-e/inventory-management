@@ -5,7 +5,7 @@ import axios from 'axios'
 //   VITE_API_TOKEN     sent as a Bearer token on every request when set; the
 //                      server requires it on write endpoints when API_TOKEN is set
 const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001/api'
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001/api',
 })
 
 const API_TOKEN = import.meta.env.VITE_API_TOKEN
@@ -45,8 +45,8 @@ export function describeApiError(err) {
   let detail = ''
   if (Array.isArray(rawDetail)) {
     detail = rawDetail
-      .map(d => {
-        const field = Array.isArray(d.loc) ? d.loc.filter(p => p !== 'body').join('.') : ''
+      .map((d) => {
+        const field = Array.isArray(d.loc) ? d.loc.filter((p) => p !== 'body').join('.') : ''
         return field ? `${field}: ${d.msg}` : d.msg
       })
       .join('; ')
@@ -83,12 +83,12 @@ export const api = {
   async getOrdersPage(filters = {}, { limit = 50, offset = 0, signal } = {}) {
     const response = await http.get('/orders', {
       params: { ...filterParams(filters), limit, offset },
-      signal
+      signal,
     })
     const total = Number(response.headers['x-total-count'])
     return {
       items: response.data,
-      total: Number.isFinite(total) ? total : response.data.length
+      total: Number.isFinite(total) ? total : response.data.length,
     }
   },
 
@@ -177,5 +177,5 @@ export const api = {
 
   getRestockOrders({ signal } = {}) {
     return get('/restock-orders', { signal })
-  }
+  },
 }
