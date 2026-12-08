@@ -401,7 +401,7 @@ label {
 .task-select {
   height: var(--control-height);
   padding: 0 var(--space-3);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
@@ -422,6 +422,7 @@ label {
 
 .task-select {
   cursor: pointer;
+  padding-right: var(--space-8);
 }
 
 .tasks-divider {

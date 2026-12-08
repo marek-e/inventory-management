@@ -25,6 +25,18 @@ textarea {
   font-family: inherit;
 }
 
+/* Native selects: drop the platform arrow, draw a lucide chevron with room to breathe.
+   Components set padding-left and background-color only, so these stay in effect. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--space-2) center;
+  background-size: var(--icon-size-sm);
+  padding-right: var(--space-8);
+}
+
 /* Page header (views keep their own until redesigned) */
 .page-header {
   margin-bottom: var(--space-6);

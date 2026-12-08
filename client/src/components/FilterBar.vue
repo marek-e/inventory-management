@@ -154,19 +154,19 @@ export default {
 
 .filter-select {
   height: var(--control-height-sm);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-8) 0 var(--space-3);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   color: var(--color-text);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   cursor: pointer;
   font-weight: var(--weight-medium);
   max-width: 100%;
 }
 
 .filter-select:hover {
-  background: var(--color-surface-hover);
+  background-color: var(--color-surface-hover);
 }
 
 .filter-select:focus-visible,
