@@ -1,36 +1,33 @@
 <template>
   <div class="reports">
-    <div class="page-header">
-      <h2>Performance Reports</h2>
-      <p>View quarterly performance metrics and monthly trends</p>
-    </div>
+    <p class="page-subtitle">{{ t('reports.description') }}</p>
 
     <div v-if="loading" class="loading">Loading reports...</div>
     <div v-else-if="error" class="error">{{ error }}</div>
-    <div v-else>
+    <div v-else class="reports-content">
       <!-- Quarterly Performance -->
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">Quarterly Performance</h3>
         </div>
         <div class="table-container">
-          <table class="reports-table">
+          <table>
             <thead>
               <tr>
                 <th>Quarter</th>
-                <th>Total Orders</th>
-                <th>Total Revenue</th>
-                <th>Avg Order Value</th>
-                <th>Fulfillment Rate</th>
+                <th class="num">Total Orders</th>
+                <th class="num">Total Revenue</th>
+                <th class="num">Avg Order Value</th>
+                <th class="num">Fulfillment Rate</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(q, index) in quarterlyData" :key="index">
                 <td><strong>{{ q.quarter }}</strong></td>
-                <td>{{ q.total_orders }}</td>
-                <td>${{ formatNumber(q.total_revenue) }}</td>
-                <td>${{ formatNumber(q.avg_order_value) }}</td>
-                <td>
+                <td class="num">{{ q.total_orders }}</td>
+                <td class="num">${{ formatNumber(q.total_revenue) }}</td>
+                <td class="num">${{ formatNumber(q.avg_order_value) }}</td>
+                <td class="num">
                   <span :class="getFulfillmentClass(q.fulfillment_rate)">
                     {{ q.fulfillment_rate }}%
                   </span>
@@ -52,7 +49,7 @@
               <div class="bar-container">
                 <div
                   class="bar"
-                  :style="{ height: getBarHeight(month.revenue) + 'px' }"
+                  :style="{ height: getBarHeight(month.revenue) / 2 + '%' }"
                   :title="'$' + formatNumber(month.revenue)"
                 ></div>
               </div>
@@ -68,28 +65,28 @@
           <h3 class="card-title">Month-over-Month Analysis</h3>
         </div>
         <div class="table-container">
-          <table class="reports-table">
+          <table>
             <thead>
               <tr>
                 <th>Month</th>
-                <th>Orders</th>
-                <th>Revenue</th>
-                <th>Change</th>
-                <th>Growth Rate</th>
+                <th class="num">Orders</th>
+                <th class="num">Revenue</th>
+                <th class="num">Change</th>
+                <th class="num">Growth Rate</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(month, index) in monthlyData" :key="index">
                 <td><strong>{{ formatMonth(month.month) }}</strong></td>
-                <td>{{ month.order_count }}</td>
-                <td>${{ formatNumber(month.revenue) }}</td>
-                <td>
+                <td class="num">{{ month.order_count }}</td>
+                <td class="num">${{ formatNumber(month.revenue) }}</td>
+                <td class="num">
                   <span v-if="index > 0" :class="getChangeClass(month.revenue, monthlyData[index - 1].revenue)">
                     {{ getChangeValue(month.revenue, monthlyData[index - 1].revenue) }}
                   </span>
                   <span v-else>-</span>
                 </td>
-                <td>
+                <td class="num">
                   <span v-if="index > 0" :class="getChangeClass(month.revenue, monthlyData[index - 1].revenue)">
                     {{ getGrowthRate(month.revenue, monthlyData[index - 1].revenue) }}
                   </span>
@@ -126,9 +123,14 @@
 
 <script>
 import axios from 'axios'
+import { useI18n } from '../composables/useI18n'
 
 export default {
   name: 'Reports',
+  setup() {
+    const { t } = useI18n()
+    return { t }
+  },
   data() {
     return {
       loading: true,
@@ -305,63 +307,39 @@ export default {
 </script>
 
 <style scoped>
-.reports {
-  padding: 0;
+.reports,
+.reports-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
 }
 
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
 }
 
-.card-header {
-  margin-bottom: 1.5rem;
+/* Shared .card / .stats-grid carry a bottom margin; the grid gap handles spacing here */
+.reports .card,
+.reports .stats-grid {
+  margin-bottom: 0;
 }
 
-.card-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #0f172a;
-  margin: 0;
-}
-
-.reports-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.reports-table th {
-  background: #f8fafc;
-  padding: 0.75rem;
-  text-align: left;
-  font-weight: 600;
-  color: #64748b;
-  border-bottom: 2px solid #e2e8f0;
-}
-
-.reports-table td {
-  padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.reports-table tr:hover {
-  background: #f8fafc;
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-container {
-  padding: 2rem 1rem;
-  min-height: 300px;
+  padding: var(--space-4) var(--space-4) 0;
+  overflow-x: auto;
 }
 
 .bar-chart {
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  height: 250px;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .bar-wrapper {
@@ -369,11 +347,12 @@ export default {
   flex-direction: column;
   align-items: center;
   flex: 1;
-  max-width: 80px;
+  min-width: 0;
+  max-width: var(--chart-column-max-width);
 }
 
 .bar-container {
-  height: 200px;
+  height: var(--chart-height-trend);
   display: flex;
   align-items: flex-end;
   width: 100%;
@@ -381,96 +360,44 @@ export default {
 
 .bar {
   width: 100%;
-  background: linear-gradient(to top, #3b82f6, #60a5fa);
-  border-radius: 4px 4px 0 0;
-  transition: all 0.3s;
-  cursor: pointer;
+  background: var(--chart-1);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
 .bar:hover {
-  background: linear-gradient(to top, #2563eb, #3b82f6);
+  background: var(--color-accent-hover);
 }
 
 .bar-label {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--chart-axis);
   text-align: center;
   transform: rotate(-45deg);
   white-space: nowrap;
-  margin-top: 1.5rem;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.stat-card {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid #3b82f6;
-}
-
-.stat-label {
-  font-size: 0.875rem;
-  color: #64748b;
-  margin-bottom: 0.5rem;
-}
-
-.stat-value {
-  font-size: 1.875rem;
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.badge.success {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.badge.warning {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.badge.danger {
-  background: #fee2e2;
-  color: #991b1b;
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-8);
 }
 
 .positive-change {
-  color: #16a34a;
-  font-weight: 600;
+  color: var(--color-success-text);
+  font-weight: var(--weight-semibold);
 }
 
 .negative-change {
-  color: #dc2626;
-  font-weight: 600;
+  color: var(--color-danger-text);
+  font-weight: var(--weight-semibold);
 }
 
-.loading {
-  text-align: center;
-  padding: 3rem;
-  color: #64748b;
+@media (max-width: 1024px) {
+  .chart-container {
+    padding-inline: 0;
+  }
 }
 
-.error {
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 1rem;
-  border-radius: 8px;
-  margin: 1rem 0;
+@media (max-width: 640px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
