@@ -227,7 +227,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 const formatDate = (dateString) => {
   if (!dateString) return 'N/A'
-  const date = new Date(dateString)
+  // The API sends calendar dates (YYYY-MM-DD). new Date() would read them as
+  // UTC midnight and show the previous day west of UTC, so build a local date.
+  const [year, month, day] = dateString.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
   if (isNaN(date.getTime())) return dateString
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
