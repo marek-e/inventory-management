@@ -1,31 +1,29 @@
 <template>
   <div class="spending">
-    <div class="page-header">
-      <h2>{{ t('finance.title') }}</h2>
-      <p>{{ t('finance.description') }}</p>
-    </div>
+    <p class="page-subtitle">{{ t('finance.description') }}</p>
 
     <div v-if="loading" class="loading" role="status">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error error-with-action" role="alert">
       <span>{{ t(error.key, error.params) }}</span>
-      <button type="button" class="retry-button" @click="loadData">{{ t('common.retry') }}</button>
+      <button type="button" class="btn btn-secondary" @click="loadData">{{ t('common.retry') }}</button>
     </div>
-    <div v-else>
+    <template v-else>
       <!-- Revenue & Financial KPIs -->
-      <div class="stats-grid-finance">
-        <div class="stat-card revenue-card">
+      <div class="stats-grid">
+        <div class="stat-card">
           <div class="stat-label">{{ t('finance.totalRevenue') }}</div>
           <div class="stat-value">{{ money(revenueMetrics.totalRevenue) }}</div>
-          <div class="stat-meta">
+          <div class="stat-change positive">
+            <TrendingUp class="icon" aria-hidden="true" />
             {{ t('finance.fromOrders', { count: revenueMetrics.orderCount }) }}
           </div>
         </div>
-        <div class="stat-card cost-card">
+        <div class="stat-card">
           <div class="stat-label">{{ t('finance.totalCosts') }}</div>
           <div class="stat-value">{{ money(totalCosts) }}</div>
           <div class="stat-meta">{{ t('finance.costBreakdown') }}</div>
         </div>
-        <div class="stat-card profit-card">
+        <div class="stat-card">
           <div class="stat-label">{{ t('finance.netProfit') }}</div>
           <div class="stat-value">{{ money(netProfit) }}</div>
           <div class="stat-meta">{{ profitMargin }}% {{ t('finance.margin') }}</div>
@@ -38,7 +36,7 @@
       </div>
 
       <!-- Monthly Revenue vs Cost Chart -->
-      <div class="card chart-card">
+      <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('finance.revenueVsCosts.title') }}</h3>
           <div class="chart-legend">
@@ -65,7 +63,7 @@
       </div>
 
       <!-- Monthly Cost Flow Chart -->
-      <div class="card chart-card">
+      <div class="card">
         <div class="card-header">
           <h3 id="cost-flow-title" class="card-title">{{ t('finance.monthlyCostFlow.title') }}</h3>
           <div class="chart-legend">
@@ -135,8 +133,8 @@
           <div class="card-header">
             <h3 class="card-title">{{ t('finance.transactions.title') }}</h3>
           </div>
-          <div class="transactions-table-container">
-            <table class="transactions-table">
+          <div class="table-container">
+            <table>
               <thead>
                 <tr>
                   <th scope="col">{{ t('finance.transactions.id') }}</th>
@@ -153,7 +151,7 @@
                   class="clickable-row"
                   @click="openTransaction(transaction)"
                 >
-                  <td class="transaction-id">
+                  <td class="transaction-id nowrap">
                     <button
                       type="button"
                       class="link-button"
@@ -163,8 +161,8 @@
                   </td>
                   <td class="transaction-description">{{ transaction.description }}</td>
                   <td class="transaction-vendor">{{ transaction.vendor }}</td>
-                  <td class="transaction-date">{{ transaction.dateText }}</td>
-                  <td class="transaction-amount text-right">{{ transaction.amountText }}</td>
+                  <td class="transaction-date nowrap">{{ transaction.dateText }}</td>
+                  <td class="transaction-amount text-right nowrap">{{ transaction.amountText }}</td>
                 </tr>
                 <tr v-if="transactionRows.length === 0">
                   <td colspan="5" class="empty-row">{{ t('finance.transactions.empty') }}</td>
@@ -174,7 +172,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </template>
 
     <CostDetailModal
       :is-open="showCostModal"
@@ -230,6 +228,7 @@ import { formatCurrency, formatCurrencyCompact } from '../utils/currency'
 import { formatDate, monthKey, DATE_SHORT } from '../utils/date'
 import CostDetailModal from '../components/CostDetailModal.vue'
 import BaseModal from '../components/BaseModal.vue'
+import { TrendingUp } from '@lucide/vue'
 
 // /api/spending/monthly labels months with English abbreviations.
 const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -268,7 +267,8 @@ export default {
   name: 'Spending',
   components: {
     CostDetailModal,
-    BaseModal
+    BaseModal,
+    TrendingUp
   },
   setup() {
     const { t, currentLocale, currentCurrency } = useI18n()
@@ -544,91 +544,84 @@ export default {
 </script>
 
 <style scoped>
+.spending {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+}
+
+/* The page grid handles spacing; the shared bottom margins would double it */
+.spending .card,
+.spending .stats-grid {
+  margin-bottom: 0;
+}
+
 .error-with-action {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
-.retry-button {
+.error-with-action .btn {
   flex-shrink: 0;
-  padding: 0.5rem 1rem;
-  background: #ffffff;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
-  color: #991b1b;
-  font-weight: 600;
-  font-size: 0.875rem;
-  cursor: pointer;
 }
 
-.retry-button:hover {
-  background: #fee2e2;
+.icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
 }
 
-.retry-button:focus-visible,
-.stacked-bar:focus-visible,
-.link-button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.stat-change {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.chart-card {
-  margin-bottom: 1.75rem;
+.stat-change.positive {
+  color: var(--color-success-text);
+}
+
+.stat-meta {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  font-size: 0.875rem;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-base);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  color: #64748b;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
 }
 
 .legend-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+  width: var(--legend-dot-size);
+  height: var(--legend-dot-size);
+  border-radius: var(--radius-sm);
 }
 
-.legend-dot.procurement { background: #3b82f6; }
-.legend-dot.operational { background: #8b5cf6; }
-.legend-dot.labor { background: #10b981; }
-.legend-dot.overhead { background: #f59e0b; }
-.legend-dot.revenue-color { background: #0f172a; }
-.legend-dot.cost-color { background: #ef4444; }
-
-.stats-grid-finance {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-}
-
-.revenue-card {
-  border-left: 4px solid #0f172a;
-}
-
-.cost-card {
-  border-left: 4px solid #ef4444;
-}
-
-.profit-card {
-  border-left: 4px solid #3b82f6;
-}
-
-.stat-meta {
-  margin-top: 0.5rem;
-  font-size: 0.813rem;
-  color: #64748b;
-}
+.legend-dot.procurement { background: var(--chart-1); }
+.legend-dot.operational { background: var(--chart-2); }
+.legend-dot.labor { background: var(--chart-3); }
+.legend-dot.overhead { background: var(--chart-4); }
+.legend-dot.revenue-color { background: var(--chart-1); }
+.legend-dot.cost-color { background: var(--chart-5); }
 
 .bar-group-revenue {
   display: flex;
@@ -640,29 +633,28 @@ export default {
 
 .revenue-bars {
   width: 100%;
-  max-width: 80px;
   display: flex;
-  gap: 6px;
+  gap: var(--space-1-5);
   justify-content: center;
   align-items: flex-end;
   height: 100%;
-  padding-bottom: 2rem;
+  padding-bottom: var(--space-8);
 }
 
 .revenue-bar, .cost-bar {
   width: 50%;
-  max-width: 30px;
-  border-radius: 6px 6px 0 0;
-  transition: height 0.3s ease;
-  min-height: 4px;
+  max-width: var(--chart-bar-width);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: height var(--duration) var(--ease), opacity var(--duration) var(--ease);
+  min-height: var(--space-1);
 }
 
 .revenue-bar {
-  background: #0f172a;
+  background: var(--chart-1);
 }
 
 .cost-bar {
-  background: #ef4444;
+  background: var(--chart-5);
 }
 
 .revenue-bar:hover, .cost-bar:hover {
@@ -670,34 +662,36 @@ export default {
 }
 
 .chart-container {
-  padding: 1.5rem 0;
+  padding: var(--space-4) 0;
   overflow-x: auto;
 }
 
 .bar-chart {
   display: flex;
-  gap: 1.5rem;
-  height: 350px;
-  min-width: 560px;
+  gap: var(--space-4);
+  height: var(--chart-height);
+  min-width: var(--chart-min-width);
 }
 
 .y-axis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-right: 1rem;
-  font-size: 0.75rem;
-  color: #64748b;
+  padding-right: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--chart-axis);
   white-space: nowrap;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--chart-grid);
 }
 
 .chart-area {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  gap: 0.5rem;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--chart-grid);
 }
 
 .bar-group {
@@ -710,71 +704,78 @@ export default {
 
 .stacked-bar {
   width: 100%;
-  max-width: 60px;
+  max-width: var(--chart-stack-width);
   display: flex;
   flex-direction: column-reverse;
   align-items: stretch;
   height: 100%;
-  padding: 0 0 2rem;
+  padding: 0 0 var(--space-8);
   margin: 0;
   background: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font: inherit;
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration) var(--ease);
 }
 
 .stacked-bar:hover {
   opacity: 0.85;
 }
 
+.stacked-bar:focus-visible,
+.link-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .bar-segment {
   width: 100%;
-  transition: height 0.3s ease;
+  transition: height var(--duration) var(--ease), opacity var(--duration) var(--ease);
   display: block;
 }
 
 .bar-segment:first-child {
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 .bar-segment:last-child {
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
-.bar-segment.procurement { background: #3b82f6; }
-.bar-segment.operational { background: #8b5cf6; }
-.bar-segment.labor { background: #10b981; }
-.bar-segment.overhead { background: #f59e0b; }
+.bar-segment.procurement { background: var(--chart-1); }
+.bar-segment.operational { background: var(--chart-2); }
+.bar-segment.labor { background: var(--chart-3); }
+.bar-segment.overhead { background: var(--chart-4); }
 
 .bar-segment:hover {
   opacity: 0.8;
 }
 
 .bar-label {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--chart-axis);
 }
 
+/* Transactions get the wider column so all five columns fit at desktop widths */
 .two-column-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(450px, 100%), 1fr));
-  gap: 1.75rem;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-6);
 }
 
 .category-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--space-6);
 }
 
 .category-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .category-info {
@@ -784,135 +785,92 @@ export default {
 }
 
 .category-name {
-  font-weight: 600;
-  color: #0f172a;
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .category-amount {
-  font-weight: 700;
-  color: #2563eb;
-  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  color: var(--color-accent-text);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
 }
 
 .category-bar-container {
   width: 100%;
-  height: 8px;
-  background: #f1f5f9;
-  border-radius: 4px;
+  height: var(--progress-height);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
   overflow: hidden;
 }
 
 .category-bar {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
-  border-radius: 4px;
-  transition: width 0.6s ease;
+  background: var(--chart-1);
+  border-radius: var(--radius-sm);
+  transition: width var(--duration) var(--ease);
 }
 
 .category-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.813rem;
+  font-size: var(--text-sm);
 }
 
 .percentage {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .change {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .change.positive {
-  color: #059669;
+  color: var(--color-success-text);
 }
 
 .change.negative {
-  color: #dc2626;
+  color: var(--color-danger-text);
 }
 
 .transactions-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-.transactions-table-container {
-  overflow-x: auto;
+.transactions-card .table-container {
   overflow-y: auto;
-  max-height: 400px;
+  max-height: var(--table-max-height);
 }
 
-.transactions-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.transactions-table thead {
+.transactions-card thead {
   position: sticky;
   top: 0;
-  background: #f8fafc;
-  z-index: 1;
-}
-
-.transactions-table th {
-  text-align: left;
-  padding: 0.625rem 0.75rem;
-  font-weight: 600;
-  color: #475569;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.transactions-table th.text-right {
-  text-align: right;
-}
-
-.transactions-table td {
-  padding: 0.75rem 0.75rem;
-  border-bottom: 1px solid #f1f5f9;
-  font-size: 0.875rem;
-}
-
-.transactions-table tbody tr {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.transactions-table tbody tr:hover {
-  background: #f8fafc;
-}
-
-.transactions-table tbody tr.clickable-row:hover {
-  background: #eff6ff;
+  z-index: var(--z-raised);
 }
 
 .transaction-id {
-  color: #475569;
-  font-weight: 500;
-  font-family: 'Monaco', 'Courier New', monospace;
-  font-size: 0.813rem;
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .transaction-description {
-  color: #0f172a;
-  font-weight: 500;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
 }
 
-.transaction-vendor {
-  color: #64748b;
-}
-
+.transaction-vendor,
 .transaction-date {
-  color: #64748b;
-  font-size: 0.813rem;
-  white-space: nowrap;
+  color: var(--color-text-muted);
 }
 
 .transaction-amount {
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .text-right {
@@ -923,8 +881,8 @@ export default {
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 2px;
-  color: #1d4ed8;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-text);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -934,8 +892,8 @@ export default {
 
 .empty-row {
   text-align: center;
-  color: #64748b;
-  padding: 1.5rem 0.75rem;
+  color: var(--color-text-muted);
+  padding: var(--space-6) var(--space-3);
 }
 
 .transaction-details {
@@ -946,10 +904,10 @@ export default {
 
 .detail-row {
   display: grid;
-  grid-template-columns: minmax(7rem, 35%) 1fr;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #e2e8f0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .detail-row:last-child {
@@ -957,20 +915,36 @@ export default {
 }
 
 .detail-row dt {
-  color: #64748b;
-  font-size: 0.875rem;
-  font-weight: 500;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
 }
 
 .detail-row dd {
   margin: 0;
-  color: #0f172a;
-  font-size: 0.938rem;
+  color: var(--color-text);
+  font-size: var(--text-base);
   overflow-wrap: anywhere;
 }
 
 .detail-amount dd {
-  font-weight: 700;
-  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+}
+
+@media (max-width: 1024px) {
+  .two-column-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .bar-chart {
+    gap: var(--space-2);
+  }
+
+  .chart-area {
+    gap: var(--space-1);
+  }
 }
 </style>

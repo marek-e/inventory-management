@@ -9,37 +9,28 @@
       ref="triggerRef"
       type="button"
       class="profile-button"
+      :class="{ collapsed }"
       :aria-expanded="isOpen ? 'true' : 'false'"
       aria-controls="profile-popover"
       :aria-label="t('profile.buttonLabel', { name: currentUser.name })"
+      :title="collapsed ? currentUser.name : undefined"
       @click="toggle"
     >
-      <span class="avatar" aria-hidden="true">
-        {{ getInitials(currentUser.name) }}
-      </span>
-      <span class="profile-name">{{ currentUser.name }}</span>
-      <svg
-        class="chevron"
-        :class="{ 'chevron-open': isOpen }"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+      <span class="avatar" aria-hidden="true">{{ getInitials(currentUser.name) }}</span>
+      <template v-if="!collapsed">
+        <span class="profile-name">{{ currentUser.name }}</span>
+        <ChevronsUpDown class="icon-sm chevron" aria-hidden="true" />
+      </template>
     </button>
 
     <div
       v-show="isOpen"
       id="profile-popover"
-      class="dropdown-menu"
+      class="popover"
       role="group"
       :aria-label="t('profile.menuLabel')"
     >
-      <div class="dropdown-header">
+      <div class="popover-header">
         <div class="avatar-large" aria-hidden="true">
           {{ getInitials(currentUser.name) }}
         </div>
@@ -49,29 +40,13 @@
         </div>
       </div>
 
-      <div class="dropdown-divider" aria-hidden="true"></div>
-
-      <button
-        type="button"
-        class="dropdown-item"
-        @click="showProfileDetails"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
-          <path d="M9 9C10.6569 9 12 7.65685 12 6C12 4.34315 10.6569 3 9 3C7.34315 3 6 4.34315 6 6C6 7.65685 7.34315 9 9 9Z" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M15 15C15 12.7909 12.3137 11 9 11C5.68629 11 3 12.7909 3 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
+      <button type="button" class="popover-item" @click="showProfileDetails">
+        <User class="icon-sm" aria-hidden="true" />
         {{ t('profile.profileDetails') }}
       </button>
 
-      <button
-        type="button"
-        class="dropdown-item"
-        @click="showTasks"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
-          <path d="M15 3H3C2.44772 3 2 3.44772 2 4V14C2 14.5523 2.44772 15 3 15H15C15.5523 15 16 14.5523 16 14V4C16 3.44772 15.5523 3 15 3Z" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M6 7L8 9L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <button type="button" class="popover-item" @click="showTasks">
+        <ListTodo class="icon-sm" aria-hidden="true" />
         {{ t('profile.myTasks') }}
         <span v-if="pendingTaskCount > 0" class="task-badge">
           <span aria-hidden="true">{{ pendingTaskCount }}</span>
@@ -79,17 +54,8 @@
         </span>
       </button>
 
-      <div class="dropdown-divider" aria-hidden="true"></div>
-
-      <button
-        type="button"
-        class="dropdown-item logout"
-        @click="handleLogout"
-      >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
-          <path d="M7 15H4C3.44772 15 3 14.5523 3 14V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M11 12L15 9M15 9L11 6M15 9H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+      <button type="button" class="popover-item logout" @click="handleLogout">
+        <LogOut class="icon-sm" aria-hidden="true" />
         {{ t('profile.logout') }}
       </button>
     </div>
@@ -98,6 +64,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { ChevronsUpDown, User, ListTodo, LogOut } from '@lucide/vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
 import { usePopover } from '../composables/usePopover'
@@ -107,7 +74,8 @@ const props = defineProps({
   tasks: {
     type: Array,
     default: null
-  }
+  },
+  collapsed: { type: Boolean, default: false }
 })
 const emit = defineEmits(['show-profile-details', 'show-tasks'])
 
@@ -149,84 +117,98 @@ const handleLogout = () => {
 .profile-button {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1-5) var(--space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
+  transition: background-color var(--duration-fast) var(--ease);
+  color: var(--color-text);
+}
+
+.profile-button.collapsed {
+  width: auto;
+  padding: var(--space-1);
 }
 
 .profile-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--color-surface-hover);
+}
+
+.profile-button:focus-visible,
+.popover-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-  color: white;
+  width: var(--avatar-sm);
+  height: var(--avatar-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.025em;
+  flex-shrink: 0;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-xs);
 }
 
 .profile-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
-}
-
-.chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
-}
-
-.chevron-open {
-  transform: rotate(180deg);
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  min-width: 280px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
-.dropdown-header {
-  padding: 1rem;
+.icon-sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.popover {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  width: var(--popover-width);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-popover);
+}
+
+.popover-header {
   display: flex;
-  gap: 0.875rem;
   align-items: center;
-  background: #f8fafc;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-1);
 }
 
 .avatar-large {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-  color: white;
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.025em;
   flex-shrink: 0;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
 }
 
 .user-info {
@@ -235,89 +217,57 @@ const handleLogout = () => {
 }
 
 .user-name {
-  font-weight: 600;
-  color: #0f172a;
-  font-size: 0.938rem;
-  margin-bottom: 0.25rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
 .user-email {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.dropdown-divider {
-  height: 1px;
-  background: #e2e8f0;
-  margin: 0.5rem 0;
-}
-
-.dropdown-item {
+.popover-item {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-2);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
   background: none;
   border: none;
+  border-radius: var(--radius-md);
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #334155;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
-.dropdown-item:hover {
-  background: #f8fafc;
+.popover-item:hover {
+  background: var(--color-surface-hover);
 }
 
-.dropdown-item:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: -2px;
+.popover-item.logout,
+.popover-item.logout .icon-sm {
+  color: var(--color-danger-text);
 }
 
-.dropdown-item svg {
-  color: #64748b;
-  flex-shrink: 0;
-}
-
-.dropdown-item.logout {
-  color: #dc2626;
-}
-
-.dropdown-item.logout svg {
-  color: #dc2626;
-}
-
-.dropdown-item.logout:hover {
-  background: #fef2f2;
+.popover-item.logout:hover {
+  background: var(--color-danger-bg);
 }
 
 .task-badge {
   margin-left: auto;
-  background: #2563eb;
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.125rem 0.5rem;
-  border-radius: 12px;
-  min-width: 20px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
   text-align: center;
-}
-/* Below 640px the trigger shows only its icon; the name stays in the
-   accessible name through aria-label. */
-@media (max-width: 640px) {
-  .profile-name {
-    display: none;
-  }
-
-  .profile-button {
-    padding: 0.375rem 0.5rem;
-  }
 }
 </style>

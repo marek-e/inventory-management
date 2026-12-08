@@ -6,8 +6,8 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
-    restocking: 'Restocking',
     reports: 'Reports',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System',
     mainLabel: 'Main',
@@ -45,6 +45,24 @@ export default {
       totalOrders: 'Total Orders',
       bestQuarter: 'Best Performing Quarter'
     }
+  },
+
+  // App shell
+  layout: {
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    mainNavigation: 'Main navigation'
+  },
+
+  // Theme
+  theme: {
+    label: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+    current: 'Theme: {theme}'
   },
 
   // Dashboard
@@ -233,6 +251,7 @@ export default {
 
   // Finance/Spending
   finance: {
+    viewCostBreakdown: 'View cost breakdown: {month}',
     title: 'Finance Dashboard',
     description: 'Track revenue, costs, and financial performance',
     totalRevenue: 'Total Revenue',

@@ -6,8 +6,8 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
-    restocking: '補充発注',
     reports: 'レポート',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム',
     mainLabel: 'メイン',
@@ -45,6 +45,24 @@ export default {
       totalOrders: '総注文数',
       bestQuarter: '最高業績の四半期'
     }
+  },
+
+  // App shell
+  layout: {
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
+    openMenu: 'メニューを開く',
+    closeMenu: 'メニューを閉じる',
+    mainNavigation: 'メインナビゲーション'
+  },
+
+  // Theme
+  theme: {
+    label: 'テーマ',
+    light: 'ライト',
+    dark: 'ダーク',
+    system: 'システム',
+    current: 'テーマ: {theme}'
   },
 
   // Dashboard
@@ -233,6 +251,7 @@ export default {
 
   // Finance/Spending
   finance: {
+    viewCostBreakdown: 'コスト内訳を表示: {month}',
     title: '財務ダッシュボード',
     description: '収益、コスト、財務パフォーマンスの追跡',
     totalRevenue: '総収益',

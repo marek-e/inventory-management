@@ -1,17 +1,14 @@
 <template>
   <BaseModal :open="isOpen && !!product" :title="t('modals.product.title')" @close="close">
-    <div class="product-header">
-      <div class="product-icon" aria-hidden="true">
-        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" focusable="false">
-          <rect x="8" y="12" width="32" height="28" rx="2" stroke="currentColor" stroke-width="2.5"/>
-          <path d="M16 8V16M32 8V16M8 20H40" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
+    <div class="item-header">
+      <div class="icon-tile" :class="stockBadgeClass" aria-hidden="true">
+        <Package class="tile-icon" aria-hidden="true" />
       </div>
-      <div class="product-title-section">
-        <h3 class="product-name">{{ translateProductName(product.name) }}</h3>
-        <div class="product-sku">{{ t('modals.skuLabel', { sku: product.sku }) }}</div>
+      <div class="item-title-section">
+        <h3 class="item-name">{{ translateProductName(product.name) }}</h3>
+        <div class="item-sku">{{ t('modals.skuLabel', { sku: product.sku }) }}</div>
       </div>
-      <span class="stock-badge" :class="stockBadgeClass">
+      <span :class="['badge', stockBadgeClass]">
         {{ stockLevelLabel }}
       </span>
     </div>
@@ -61,13 +58,14 @@
     </dl>
 
     <template #footer>
-      <button type="button" class="btn-secondary" @click="close">{{ t('common.close') }}</button>
+      <button type="button" class="btn btn-secondary" @click="close">{{ t('common.close') }}</button>
     </template>
   </BaseModal>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { Package } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
@@ -129,116 +127,134 @@ const translateCategory = (category) => {
 </script>
 
 <style scoped>
-.product-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 2rem;
-}
-
-.product-icon {
-  width: 64px;
-  height: 64px;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  border-radius: 12px;
+.icon-tile {
+  width: var(--icon-tile);
+  height: var(--icon-tile);
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   flex-shrink: 0;
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
-.product-title-section {
+.icon-tile.success { background: var(--color-success-bg); color: var(--color-success); }
+.icon-tile.warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.icon-tile.danger { background: var(--color-danger-bg); color: var(--color-danger); }
+
+.icon-tile .tile-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.item-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+}
+
+.item-title-section {
   flex: 1;
   min-width: 0;
 }
 
-.product-name {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 0.5rem 0;
+.item-name {
+  overflow-wrap: anywhere;
+  margin: 0 0 var(--space-1) 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
 }
 
-.product-sku {
-  font-size: 0.875rem;
-  color: #64748b;
-  font-family: 'Monaco', 'Courier New', monospace;
-}
-
-.stock-badge {
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-  flex-shrink: 0;
-}
-
-.stock-badge.success {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.stock-badge.warning {
-  background: #fed7aa;
-  color: #92400e;
-}
-
-.stock-badge.danger {
-  background: #fecaca;
-  color: #991b1b;
+.item-sku {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
 }
 
 .info-grid {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(var(--grid-min-stat), 1fr));
+  gap: var(--space-6);
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .info-label {
-  font-size: 0.813rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
 }
 
 .info-value {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 0.938rem;
-  color: #0f172a;
-  font-weight: 500;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
 }
 
-.btn-secondary {
-  padding: 0.625rem 1.25rem;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  color: #334155;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  font-family: inherit;
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
-.btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+.summary-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
 }
 
+.summary-card.info { background: var(--color-info-bg); }
+.summary-card.success { background: var(--color-success-bg); }
+.summary-card.warning { background: var(--color-warning-bg); }
+.summary-card.danger { background: var(--color-danger-bg); }
+
+.summary-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.summary-value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text);
+}
+
+.summary-card.success .summary-value { color: var(--color-success-text); }
+.summary-card.warning .summary-value { color: var(--color-warning-text); }
+.summary-card.danger .summary-value { color: var(--color-danger-text); }
+
+.summary-subtitle {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 640px) {
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

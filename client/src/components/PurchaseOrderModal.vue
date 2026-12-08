@@ -21,9 +21,7 @@
 
     <template v-if="mode === 'create'">
       <div v-if="createdPO" class="success-message" role="status">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          <path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <Check class="success-icon" aria-hidden="true" />
         <span>{{ t('purchaseOrder.createdMessage', { id: createdPO.id }) }}</span>
       </div>
 
@@ -111,7 +109,7 @@
       <div v-if="loading" class="state-message" role="status">{{ t('common.loading') }}</div>
       <div v-else-if="loadError" class="state-message error" role="alert">
         <p>{{ loadError }}</p>
-        <button type="button" class="btn-secondary" @click="loadPO">{{ t('common.retry') }}</button>
+        <button type="button" class="btn btn-secondary" @click="loadPO">{{ t('common.retry') }}</button>
       </div>
       <dl v-else-if="po" class="info-grid">
         <div class="info-item">
@@ -157,24 +155,24 @@
       <div v-if="confirmingDiscard" class="discard-confirm" role="alert">
         <p class="discard-text">{{ t('purchaseOrder.discardPrompt') }}</p>
         <div class="footer-actions">
-          <button ref="keepEditingButton" type="button" class="btn-secondary" @click="keepEditing">
+          <button ref="keepEditingButton" type="button" class="btn btn-secondary" @click="keepEditing">
             {{ t('purchaseOrder.keepEditing') }}
           </button>
-          <button type="button" class="btn-danger" @click="discard">{{ t('purchaseOrder.discard') }}</button>
+          <button type="button" class="btn btn-danger" @click="discard">{{ t('purchaseOrder.discard') }}</button>
         </div>
       </div>
-      <button v-else-if="createdPO" ref="doneButton" type="button" class="btn-primary" @click="finish">
+      <button v-else-if="createdPO" ref="doneButton" type="button" class="btn btn-primary" @click="finish">
         {{ t('purchaseOrder.done') }}
       </button>
       <template v-else>
-        <button type="button" class="btn-secondary" @click="requestClose">
+        <button type="button" class="btn btn-secondary" @click="requestClose">
           {{ mode === 'create' ? t('common.cancel') : t('common.close') }}
         </button>
         <button
           v-if="mode === 'create'"
           type="submit"
           form="po-form"
-          class="btn-primary"
+          class="btn btn-primary"
           :disabled="submitting"
         >
           {{ submitting ? t('purchaseOrder.submitting') : t('purchaseOrder.submit') }}
@@ -186,6 +184,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { Check } from '@lucide/vue'
 import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
@@ -419,26 +418,26 @@ const translateStatus = (status) => {
 <style scoped>
 .po-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  margin: 0 0 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(var(--grid-min-stat), 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin: 0 0 var(--space-6);
 }
 
 .info-grid {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(var(--grid-min-stat), 1fr));
+  gap: var(--space-6);
 }
 
 .info-item {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -447,18 +446,18 @@ const translateStatus = (status) => {
 }
 
 .info-label {
-  font-size: 0.813rem;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #64748b;
+  letter-spacing: var(--tracking-wide);
+  color: var(--color-text-muted);
 }
 
 .info-value {
   margin: 0;
-  font-size: 0.938rem;
-  color: #0f172a;
-  font-weight: 500;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -468,20 +467,19 @@ const translateStatus = (status) => {
 
 .info-value.order-id,
 .info-value.sku {
-  font-family: 'Monaco', 'Courier New', monospace;
-  color: #2563eb;
+  font-family: var(--font-mono);
 }
 
 .po-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: var(--space-4);
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -493,12 +491,14 @@ const translateStatus = (status) => {
 .form-field textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 0.938rem;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  font-size: var(--text-base);
   font-family: inherit;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .form-field textarea {
@@ -507,90 +507,37 @@ const translateStatus = (status) => {
 
 .form-field input:focus-visible,
 .form-field textarea:focus-visible {
-  outline: 2px solid #bfdbfe;
-  border-color: #2563eb;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .form-field input[aria-invalid='true'],
 .form-field textarea[aria-invalid='true'] {
-  border-color: #dc2626;
+  border-color: var(--color-danger);
 }
 
 .field-error {
   margin: 0;
-  font-size: 0.813rem;
-  color: #b91c1c;
+  font-size: var(--text-sm);
+  color: var(--color-danger-text);
 }
 
 .field-hint {
   margin: 0;
-  font-size: 0.75rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   text-align: right;
 }
 
-.btn-secondary {
-  padding: 0.625rem 1.25rem;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  color: #334155;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-  font-family: inherit;
-}
-
-.btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
-}
-
-.btn-primary {
-  padding: 0.625rem 1.25rem;
-  background: #2563eb;
-  border: 1px solid #2563eb;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  color: white;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 0.15s ease;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
-}
-
-.btn-primary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .btn-danger {
-  padding: 0.625rem 1.25rem;
-  background: #dc2626;
-  border: 1px solid #dc2626;
-  border-radius: 8px;
-  font-weight: 500;
-  font-size: 0.875rem;
-  color: white;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 0.15s ease;
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-on-accent);
 }
 
-.btn-danger:hover {
-  background: #b91c1c;
-}
-
-.btn-secondary:focus-visible,
-.btn-primary:focus-visible,
-.btn-danger:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-text);
+  border-color: var(--color-danger-text);
 }
 
 .discard-confirm {
@@ -598,67 +545,69 @@ const translateStatus = (status) => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
   width: 100%;
 }
 
 .discard-text {
   margin: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
 .footer-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--space-3);
   margin-left: auto;
 }
 
 .success-message {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 8px;
-  color: #065f46;
-  font-weight: 500;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-md);
+  color: var(--color-success-text);
+  font-weight: var(--weight-medium);
 }
 
-.success-message svg {
+.success-message .success-icon {
   flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
 .state-message {
   text-align: center;
-  color: #64748b;
-  padding: 2rem 0;
+  color: var(--color-text-muted);
+  padding: var(--space-12) 0;
 }
 
 .state-message p {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 .state-message.error {
-  color: #991b1b;
+  color: var(--color-danger-text);
 }
 
 .error-message {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #991b1b;
-  font-size: 0.875rem;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 479px) {
+@media (max-width: 640px) {
   .po-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

@@ -1,9 +1,6 @@
 <template>
   <div class="orders">
-    <div class="page-header">
-      <h2>{{ t('orders.title') }}</h2>
-      <p>{{ t('orders.description') }}</p>
-    </div>
+    <p class="page-subtitle">{{ t('orders.description') }}</p>
 
     <div v-if="loading && loaded" class="refresh-indicator" role="status">{{ t('common.loading') }}</div>
 
@@ -14,11 +11,11 @@
       </div>
       <div v-if="restockError" class="error error-block" role="alert">
         <span>{{ t('orders.submittedOrders.loadError') }} {{ t(restockError.key, restockError.params) }}</span>
-        <button type="button" class="retry-button" @click="loadRestockOrders">{{ t('common.retry') }}</button>
+        <button type="button" class="btn btn-secondary" @click="loadRestockOrders">{{ t('common.retry') }}</button>
       </div>
       <div v-else-if="!restockLoaded" class="loading" role="status">{{ t('common.loading') }}</div>
       <div v-else class="table-container">
-        <table class="orders-table">
+        <table>
           <thead>
             <tr>
               <th class="col-order-number">{{ t('orders.submittedOrders.orderNumber') }}</th>
@@ -35,10 +32,11 @@
               <td colspan="7" class="empty-cell">{{ t('orders.submittedOrders.empty') }}</td>
             </tr>
             <tr v-for="order in restockOrders" :key="order.id">
-              <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+              <td class="col-order-number nowrap"><strong>{{ order.order_number }}</strong></td>
               <td class="col-items">
                 <details class="items-details" @toggle="onItemsToggle(`r-${order.id}`, $event)">
                   <summary class="items-summary">
+                    <ChevronRight class="icon chevron" aria-hidden="true" />
                     {{ t('orders.itemsCount', { count: order.items.length }) }}
                   </summary>
                   <div v-if="openItemIds.has(`r-${order.id}`)" class="items-dropdown">
@@ -49,11 +47,11 @@
                   </div>
                 </details>
               </td>
-              <td class="col-date">{{ fmtDate(order.submitted_date) }}</td>
-              <td class="col-lead">{{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}</td>
-              <td class="col-date">{{ fmtDate(order.expected_delivery) }}</td>
-              <td class="col-value"><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
-              <td class="col-status"><span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span></td>
+              <td class="col-date nowrap">{{ fmtDate(order.submitted_date) }}</td>
+              <td class="col-lead nowrap">{{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}</td>
+              <td class="col-date nowrap">{{ fmtDate(order.expected_delivery) }}</td>
+              <td class="col-value nowrap"><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
+              <td class="col-status nowrap"><span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span></td>
             </tr>
           </tbody>
         </table>
@@ -62,7 +60,7 @@
 
     <div v-if="error" class="error error-block" role="alert">
       <span>{{ t(error.key, error.params) }}</span>
-      <button type="button" class="retry-button" @click="loadOrders">{{ t('common.retry') }}</button>
+      <button type="button" class="btn btn-secondary" @click="loadOrders">{{ t('common.retry') }}</button>
     </div>
     <div v-else-if="!loaded" class="loading" role="status">{{ t('common.loading') }}</div>
     <div v-else class="view-content" :class="{ refreshing: loading }" :aria-busy="loading ? 'true' : 'false'">
@@ -78,7 +76,7 @@
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ totalOrders }})</h3>
         </div>
         <div class="table-container">
-          <table class="orders-table">
+          <table>
             <thead>
               <tr>
                 <th class="col-order-number">{{ t('orders.table.orderNumber') }}</th>
@@ -95,11 +93,12 @@
                 <td colspan="7" class="empty-cell">{{ t('orders.empty') }}</td>
               </tr>
               <tr v-for="order in orders" :key="order.id">
-                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-order-number nowrap"><strong>{{ order.order_number }}</strong></td>
                 <td class="col-customer">{{ translateCustomerName(order.customer) }}</td>
                 <td class="col-items">
                   <details class="items-details" @toggle="onItemsToggle(`o-${order.id}`, $event)">
                     <summary class="items-summary">
+                    <ChevronRight class="icon chevron" aria-hidden="true" />
                       {{ t('orders.itemsCount', { count: order.items.length }) }}
                     </summary>
                     <!-- Line items are only rendered while the disclosure is open -->
@@ -112,14 +111,14 @@
                     </div>
                   </details>
                 </td>
-                <td class="col-status">
+                <td class="col-status nowrap">
                   <span :class="['badge', statusClass[order.status] || 'info']">
                     {{ t(`status.${order.status.toLowerCase()}`) }}
                   </span>
                 </td>
-                <td class="col-date">{{ fmtDate(order.order_date) }}</td>
-                <td class="col-date">{{ fmtDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
+                <td class="col-date nowrap">{{ fmtDate(order.order_date) }}</td>
+                <td class="col-date nowrap">{{ fmtDate(order.expected_delivery) }}</td>
+                <td class="col-value nowrap"><strong>{{ formatCurrencyWithDecimals(order.total_value, currentCurrency, 2) }}</strong></td>
               </tr>
             </tbody>
           </table>
@@ -129,7 +128,7 @@
           <div class="pagination-controls">
             <button
               type="button"
-              class="pagination-button"
+              class="btn btn-secondary"
               :aria-disabled="page <= 1 ? 'true' : 'false'"
               @click="goToPage(page - 1)"
             >
@@ -138,7 +137,7 @@
             <span class="pagination-page" aria-live="polite">{{ t('common.pageOf', { page, total: totalPages }) }}</span>
             <button
               type="button"
-              class="pagination-button"
+              class="btn btn-secondary"
               :aria-disabled="page >= totalPages ? 'true' : 'false'"
               @click="goToPage(page + 1)"
             >
@@ -152,6 +151,7 @@
 </template>
 
 <script>
+import { ChevronRight } from '@lucide/vue'
 import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { api, describeApiError, isAbortError } from '../api'
 import { useFilters } from '../composables/useFilters'
@@ -177,6 +177,7 @@ const STATUS_CLASS = {
 
 export default {
   name: 'Orders',
+  components: { ChevronRight },
   setup() {
     const { t, currentLocale, currentCurrency, translateProductName, translateCustomerName } = useI18n()
 
@@ -335,11 +336,22 @@ export default {
 <style scoped>
 .orders {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
 }
 
 .view-content {
   position: relative;
-  transition: opacity 0.15s ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  transition: opacity var(--duration) var(--ease);
 }
 
 .view-content.refreshing {
@@ -348,50 +360,31 @@ export default {
 
 .refresh-indicator {
   position: absolute;
-  top: 0.5rem;
+  top: 0;
   right: 0;
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .error-block {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .card > .error-block {
-  margin: 1rem 1.5rem;
+  margin: 0;
 }
 
-.retry-button,
-.pagination-button {
-  padding: 0.375rem 0.875rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: white;
-  color: #0f172a;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.retry-button:hover,
-.pagination-button:hover:not([aria-disabled='true']) {
-  background: #f1f5f9;
-}
-
-.pagination-button[aria-disabled='true'] {
-  color: #64748b;
-  background: #f8fafc;
+.btn[aria-disabled='true'] {
+  color: var(--color-text-subtle);
+  background: var(--color-surface-subtle);
   cursor: not-allowed;
 }
 
-/* Focus ring comes from the global :focus-visible rule in App.vue */
-.items-summary {
-  border-radius: 4px;
+.btn[aria-disabled='true']:hover {
+  background: var(--color-surface-subtle);
 }
 
 .pagination {
@@ -399,122 +392,101 @@ export default {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 0.75rem 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .pagination-range,
 .pagination-page {
-  font-size: 0.875rem;
-  color: #64748b;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .pagination-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .empty-cell {
   text-align: center;
-  color: #64748b;
-  padding: 2rem;
+  color: var(--color-text-muted);
+  padding: var(--space-8);
 }
 
-/* Fixed table layout to prevent column shifting */
-.orders-table {
-  table-layout: fixed;
-  width: 100%;
-  min-width: 980px;
+th.col-value,
+td.col-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Column widths */
-.col-order-number {
-  width: 130px;
-}
-
-.col-customer {
-  width: 180px;
-}
-
-.col-items {
-  width: 200px;
-}
-
-.col-status {
-  width: 130px;
-}
-
-.col-date {
-  width: 140px;
-}
-
-.col-value {
-  width: 120px;
-}
-
-.col-lead {
-  width: 110px;
-}
-
-/* Items details styling */
+/* Items details */
 .items-details {
   position: relative;
 }
 
 .items-summary {
   cursor: pointer;
-  color: #2563eb;
-  font-weight: 500;
+  color: var(--color-accent-text);
+  font-weight: var(--weight-medium);
   list-style: none;
   user-select: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
 }
 
 .items-summary::-webkit-details-marker {
   display: none;
 }
 
-.items-summary::before {
-  content: '▶';
-  display: inline-block;
-  margin-right: 0.375rem;
-  font-size: 0.75rem;
-  transition: transform 0.2s;
-}
-
-.items-details[open] .items-summary::before {
-  transform: rotate(90deg);
-}
-
 .items-summary:hover {
-  color: #1d4ed8;
   text-decoration: underline;
 }
 
-/* Dropdown container */
+.items-summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  flex-shrink: 0;
+}
+
+.chevron {
+  transition: transform var(--duration) var(--ease);
+}
+
+.items-details[open] .chevron {
+  transform: rotate(90deg);
+}
+
 .items-dropdown {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
-  z-index: 10;
-  min-width: 300px;
-  max-width: 400px;
+  margin-top: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3);
+  z-index: var(--z-raised);
+  min-width: var(--popover-width);
 }
 
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .item-entry:last-child {
@@ -522,19 +494,19 @@ export default {
 }
 
 .item-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
 .item-meta {
-  font-size: 0.813rem;
-  color: #64748b;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .view-content,
-  .items-summary::before {
+  .chevron {
     transition: none;
   }
 }

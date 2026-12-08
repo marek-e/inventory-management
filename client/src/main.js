@@ -1,3 +1,5 @@
+import './styles/tokens.css'
+import './styles/base.css'
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
@@ -5,7 +7,8 @@ import App from './App.vue'
 // round trip; every other view is split into its own lazily loaded chunk.
 import Dashboard from './views/Dashboard.vue'
 
-// Route order is nav order. `meta.navKey` is the nav label (t() key) and
+// Route order is nav order. `meta.navKey` is the nav label (t() key),
+// `meta.titleKey` the toolbar page title, `meta.icon` a @lucide/vue icon name, and
 // `meta.filters` lists the global filters the view actually reads (any of
 // period, location, category, status); FilterBar shows only those.
 export const routes = [
@@ -13,43 +16,43 @@ export const routes = [
     path: '/',
     name: 'dashboard',
     component: Dashboard,
-    meta: { navKey: 'nav.overview', filters: ['period', 'location', 'category', 'status'] }
+    meta: { navKey: 'nav.overview', titleKey: 'dashboard.title', icon: 'LayoutDashboard', filters: ['period', 'location', 'category', 'status'] }
   },
   {
     path: '/inventory',
     name: 'inventory',
     component: () => import('./views/Inventory.vue'),
-    meta: { navKey: 'nav.inventory', filters: ['location', 'category'] }
+    meta: { navKey: 'nav.inventory', titleKey: 'inventory.title', icon: 'Package', filters: ['location', 'category'] }
   },
   {
     path: '/orders',
     name: 'orders',
     component: () => import('./views/Orders.vue'),
-    meta: { navKey: 'nav.orders', filters: ['period', 'location', 'category', 'status'] }
+    meta: { navKey: 'nav.orders', titleKey: 'orders.title', icon: 'ShoppingCart', filters: ['period', 'location', 'category', 'status'] }
   },
   {
     path: '/spending',
     name: 'spending',
     component: () => import('./views/Spending.vue'),
-    meta: { navKey: 'nav.finance', filters: ['period'] }
+    meta: { navKey: 'nav.finance', titleKey: 'finance.title', icon: 'Wallet', filters: ['period'] }
   },
   {
     path: '/demand',
     name: 'demand',
     component: () => import('./views/Demand.vue'),
-    meta: { navKey: 'nav.demandForecast', filters: ['location', 'category'] }
+    meta: { navKey: 'nav.demandForecast', titleKey: 'demand.title', icon: 'TrendingUp', filters: ['location', 'category'] }
   },
   {
     path: '/restocking',
     name: 'restocking',
     component: () => import('./views/Restocking.vue'),
-    meta: { navKey: 'nav.restocking', filters: [] }
+    meta: { navKey: 'nav.restocking', titleKey: 'restocking.title', icon: 'PackagePlus', filters: [] }
   },
   {
     path: '/reports',
     name: 'reports',
     component: () => import('./views/Reports.vue'),
-    meta: { navKey: 'nav.reports', filters: ['period', 'location', 'category', 'status'] }
+    meta: { navKey: 'nav.reports', titleKey: 'reports.title', icon: 'BarChart3', filters: ['period', 'location', 'category', 'status'] }
   },
   // Unknown URLs land on the overview instead of an empty shell.
   { path: '/:pathMatch(.*)*', redirect: '/' }

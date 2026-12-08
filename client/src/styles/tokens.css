@@ -111,6 +111,8 @@
   --control-height: 36px;
   --icon-size-sm: 16px;
   --icon-size: 18px;
+  /* lucide ChevronDown for native selects, stroked in --color-text-muted (data URIs can't read tokens) */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Component sizes: every non-spacing size gets a named token here.
      Add view-specific ones (chart heights, column widths) below these, with a comment. */
@@ -122,6 +124,29 @@
   --icon-tile: 48px;        /* square icon tiles in cards and modals */
   --avatar-sm: 28px;
   --avatar-lg: 64px;
+
+  /* Dashboard */
+  --chart-donut-size: 200px;      /* Order Health donut */
+  --chart-bar-height: 24px;       /* horizontal bar track thickness */
+  --chart-bar-label-width: 120px; /* label column beside horizontal bars */
+  --legend-dot-size: 10px;        /* chart legend dots and swatches */
+  --progress-height: 6px;         /* KPI and category progress bars */
+
+  /* Finance */
+  --chart-height: 350px;          /* vertical bar charts */
+  --chart-bar-width: 30px;        /* max width of one revenue or cost bar */
+  --chart-stack-width: 60px;      /* max width of a stacked cost bar */
+  --table-max-height: 400px;      /* scrolling transactions table */
+
+  /* Restocking */
+  --slider-track-height: 6px;     /* range slider track */
+  --slider-thumb-size: 18px;      /* range slider thumb and input height */
+  --slider-value-width: 110px;    /* budget readout beside the slider */
+
+  /* Reports */
+  --chart-height-trend: 200px;    /* monthly revenue trend plot; keep equal to BAR_MAX_PX in views/Reports.vue */
+  --chart-min-width: 560px;       /* bar charts scroll inside their card below this width */
+  --chart-column-max-width: 80px; /* max width of one trend column */
 
   /* Layout */
   --sidebar-width: 240px;
@@ -190,6 +215,8 @@
   --chart-6: #22d3ee;
   --chart-grid: #1e293b;
   --chart-axis: #94a3b8;
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);

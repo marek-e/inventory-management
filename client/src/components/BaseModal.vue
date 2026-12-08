@@ -17,9 +17,7 @@
               <slot name="header-extra" />
             </div>
             <button type="button" class="base-modal-close" :aria-label="t('common.close')" @click="close">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
+              <X class="base-modal-close-icon" aria-hidden="true" />
             </button>
           </header>
 
@@ -46,6 +44,7 @@ let savedOverflow = ''
 
 <script setup>
 import { ref, watch, onBeforeUnmount } from 'vue'
+import { X } from '@lucide/vue'
 import { useI18n } from '../composables/useI18n'
 import { useModalDismiss } from '../composables/useModalDismiss'
 
@@ -85,41 +84,47 @@ onBeforeUnmount(unlockScroll)
 </script>
 
 <style scoped>
+.base-modal-close-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 .base-modal-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
-  padding: 1rem;
+  z-index: var(--z-modal);
+  padding: var(--space-4);
 }
 
 .base-modal-panel {
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   width: 100%;
-  max-width: 700px;
-  max-height: 90vh;
+  max-width: var(--modal-width);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   outline: none;
 }
 
-.base-modal-wide {
-  max-width: 900px;
+.base-modal-panel.base-modal-wide {
+  max-width: var(--modal-width-wide);
 }
 
 .base-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 }
 
@@ -127,41 +132,41 @@ onBeforeUnmount(unlockScroll)
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
   min-width: 0;
 }
 
 .base-modal-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.025em;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
 .base-modal-close {
   flex-shrink: 0;
-  background: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  background: transparent;
   border: none;
-  color: #64748b;
+  color: var(--color-text-muted);
   cursor: pointer;
-  padding: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
 
 .base-modal-close:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .base-modal-close:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .base-modal-body {
@@ -169,7 +174,7 @@ onBeforeUnmount(unlockScroll)
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem;
+  padding: var(--space-6);
 }
 
 .base-modal-footer {
@@ -177,65 +182,39 @@ onBeforeUnmount(unlockScroll)
   justify-content: flex-end;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  padding: 1rem 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-border);
   flex-shrink: 0;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   .base-modal-scrim {
     padding: 0;
     align-items: flex-end;
   }
 
   .base-modal-panel,
-  .base-modal-wide {
+  .base-modal-panel.base-modal-wide {
     max-width: none;
-    max-height: 100dvh;
     height: 100%;
     border-radius: 0;
   }
 
-  .base-modal-header {
-    padding: 1rem;
-  }
-
-  .base-modal-body {
-    padding: 1rem;
-  }
-
+  .base-modal-header,
+  .base-modal-body,
   .base-modal-footer {
-    padding: 0.75rem 1rem;
+    padding: var(--space-4);
   }
 }
 
 .base-modal-enter-active,
 .base-modal-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration) var(--ease);
 }
 
 .base-modal-enter-from,
 .base-modal-leave-to {
   opacity: 0;
-}
-
-.base-modal-enter-active .base-modal-panel,
-.base-modal-leave-active .base-modal-panel {
-  transition: transform 0.2s ease;
-}
-
-.base-modal-enter-from .base-modal-panel,
-.base-modal-leave-to .base-modal-panel {
-  transform: scale(0.97);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .base-modal-enter-active,
-  .base-modal-leave-active,
-  .base-modal-enter-active .base-modal-panel,
-  .base-modal-leave-active .base-modal-panel {
-    transition: none;
-  }
 }
 </style>
