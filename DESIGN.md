@@ -1,7 +1,5 @@
 # Design System
 
-> **Status: target design.** This describes the UI after `/saas-redesign` has run. Until then, `client/src/styles/tokens.css` exists but is not imported, and the sidebar, toolbar, theme toggle and composables named below do not exist yet. For changes to the current UI, follow **Principles** and use the **Tokens** values as the palette. The skill's `final` phase removes this note.
-
 The rules for every UI change in `client/`. Values live in `client/src/styles/tokens.css`; this file names them and says how to use them. When a rule here and a habit disagree, this file wins.
 
 ## Principles

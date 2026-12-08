@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="language-switcher">
+  <div ref="root" class="language-switcher" @focusout="onFocusOut">
     <button
       ref="trigger"
       type="button"
@@ -74,6 +74,14 @@ const selectLanguage = (locale) => {
 
 const onDocumentClick = (event) => {
   if (root.value && !root.value.contains(event.target)) isDropdownOpen.value = false
+}
+
+// Tabbing out of the switcher closes the popover. A null relatedTarget is a click
+// elsewhere (handled by onDocumentClick) or a Safari click that doesn't move focus.
+const onFocusOut = (event) => {
+  if (isDropdownOpen.value && root.value && event.relatedTarget && !root.value.contains(event.relatedTarget)) {
+    isDropdownOpen.value = false
+  }
 }
 
 const onKeydown = (event) => {

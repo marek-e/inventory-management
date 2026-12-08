@@ -1,8 +1,8 @@
 import { ref, computed, watch } from 'vue'
 
 // Keep in step with the inline script in client/index.html.
-// `final` flips this; until then `system` resolves to light.
-const DARK_READY = false
+// `system` follows the OS color scheme.
+const DARK_READY = true
 const STORAGE_KEY = 'app-theme'
 const PREFERENCES = ['light', 'dark', 'system']
 

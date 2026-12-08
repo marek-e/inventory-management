@@ -135,6 +135,8 @@ const modalIsOpen = () => !!document.querySelector('[role="dialog"], [aria-modal
 const onKeydown = (event) => {
   if (!isDrawer.value || !drawerOpen.value || modalIsOpen()) return
   if (event.key === 'Escape') {
+    // An open footer popover takes Esc first; the next Esc closes the drawer
+    if (sidebar.value && sidebar.value.querySelector('.popover')) return
     event.preventDefault()
     closeDrawer(true)
     return
@@ -168,7 +170,7 @@ watch(drawerOpen, async (open) => {
   }
 })
 
-// Navigation closes the drawer; focus follows the page, not the hamburger
+// Navigation closes the drawer and returns focus to the hamburger
 watch(() => route.fullPath, () => {
   if (drawerOpen.value) closeDrawer(true)
 })

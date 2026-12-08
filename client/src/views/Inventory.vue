@@ -314,15 +314,6 @@ export default {
   box-shadow: var(--focus-ring);
 }
 
-.clickable-row {
-  cursor: pointer;
-}
-
-.clickable-row:focus-visible {
-  outline: none;
-  box-shadow: inset var(--focus-ring);
-}
-
 @media (max-width: 640px) {
   .search-box {
     flex-basis: 100%;

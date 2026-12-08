@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <script>
     (function () {
-      var DARK_READY = false; // `final` flips this; until then `system` means light
+      var DARK_READY = true; // keep in step with client/src/composables/useTheme.js
       var p = localStorage.getItem('app-theme') || 'system';
       var dark = p === 'dark' || (DARK_READY && p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
