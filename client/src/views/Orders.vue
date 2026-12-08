@@ -59,7 +59,7 @@
                     <div class="items-dropdown">
                       <div v-for="item in order.items" :key="item.sku" class="item-entry">
                         <span class="item-name">{{ translateProductName(item.name) }}</span>
-                        <span class="item-meta">{{ item.quantity }} &times; {{ formatCurrency(item.unit_cost, currentCurrency) }}</span>
+                        <span class="item-meta">{{ item.quantity }} &times; {{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</span>
                       </div>
                     </div>
                   </details>
@@ -67,7 +67,7 @@
                 <td class="col-date">{{ formatDate(order.submitted_date) }}</td>
                 <td class="col-lead">{{ t('orders.submittedOrders.leadTimeDays', { days: order.lead_time_days }) }}</td>
                 <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
-                <td class="col-value"><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+                <td class="col-value"><strong>{{ formatCurrencyWithDecimals(order.total_cost, currentCurrency, 2) }}</strong></td>
                 <td class="col-status"><span class="badge info">{{ t('orders.submittedOrders.statusSubmitted') }}</span></td>
               </tr>
             </tbody>
@@ -131,7 +131,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
-import { formatCurrency } from '../utils/currency'
+import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -159,6 +159,7 @@ export default {
     const loadOrders = async () => {
       try {
         loading.value = true
+        error.value = null
         const filters = getCurrentFilters()
         const fetchedOrders = await api.getOrders(filters)
 
@@ -180,7 +181,7 @@ export default {
         restockOrders.value = await api.getRestockOrders()
         restockError.value = null
       } catch (err) {
-        restockError.value = 'Failed to load submitted orders: ' + err.message
+        restockError.value = t('orders.submittedOrders.loadError') + err.message
       }
     }
 
@@ -227,6 +228,7 @@ export default {
       restockError,
       currentCurrency,
       formatCurrency,
+      formatCurrencyWithDecimals,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,

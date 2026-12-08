@@ -179,8 +179,14 @@ restock_orders_lock = threading.Lock()
 TREND_PRIORITY = {"increasing": 0, "stable": 1, "decreasing": 2}
 
 def restock_candidates() -> list:
-    """Forecasts whose demand is expected to grow, most urgent first."""
-    candidates = [f for f in demand_forecasts if f["forecasted_demand"] > f["current_demand"]]
+    """Forecasts whose demand is expected to grow, most urgent first.
+
+    Items without a positive unit cost are skipped: they can't be priced against a budget.
+    """
+    candidates = [
+        f for f in demand_forecasts
+        if f["forecasted_demand"] > f["current_demand"] and f["unit_cost"] > 0
+    ]
     return sorted(
         candidates,
         key=lambda f: (
@@ -294,6 +300,8 @@ def create_restock_order(request: CreateRestockOrderRequest):
         forecast = forecasts_by_sku.get(line.sku)
         if not forecast:
             raise HTTPException(status_code=400, detail=f"Unknown SKU {line.sku}")
+        if forecast["unit_cost"] <= 0:
+            raise HTTPException(status_code=400, detail=f"SKU {line.sku} has no unit cost")
         items.append({
             "sku": line.sku,
             "name": forecast["item_name"],

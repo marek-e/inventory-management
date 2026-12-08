@@ -129,6 +129,8 @@ export default {
     const orderPlaced = ref(false)
     let debounceTimer = null
     let requestId = 0
+    // The in-flight recommendations request, so placeOrder can wait for it
+    let pendingFetch = null
 
     const items = computed(() => (data.value ? data.value.items : []))
     const totalCost = computed(() => (data.value ? data.value.total_cost : 0))
@@ -144,21 +146,32 @@ export default {
     // Round the slider's max up to a whole step so the top of the slider funds every gap
     const sliderMax = computed(() => Math.ceil(maxBudget.value / step.value) * step.value)
 
-    const fetchRecommendations = async () => {
+    // Resolves to true when data.value now holds recommendations for the current budget
+    const fetchRecommendations = () => {
       const id = ++requestId
-      try {
-        const result = await api.getRestockRecommendations(budget.value)
-        if (id !== requestId) return
-        data.value = result
-        error.value = null
-      } catch (err) {
-        if (id !== requestId) return
-        error.value = t('restocking.loadError') + err.message
-      }
+      const request = (async () => {
+        try {
+          const result = await api.getRestockRecommendations(budget.value)
+          if (id !== requestId) return false
+          data.value = result
+          error.value = null
+          return true
+        } catch (err) {
+          if (id !== requestId) return false
+          error.value = t('restocking.loadError') + err.message
+          return false
+        }
+      })()
+      pendingFetch = request
+      request.finally(() => {
+        if (pendingFetch === request) pendingFetch = null
+      })
+      return request
     }
 
     const onBudgetInput = () => {
       orderPlaced.value = false
+      successOrder.value = null
       clearTimeout(debounceTimer)
       debounceTimer = setTimeout(() => {
         debounceTimer = null
@@ -173,7 +186,10 @@ export default {
         maxBudget.value = initial.max_budget
         budget.value = Math.round((initial.max_budget * 0.5) / step.value) * step.value
         data.value = initial
-        await fetchRecommendations()
+        if (!(await fetchRecommendations())) {
+          // Keep the slider consistent with the recommendations actually shown
+          budget.value = data.value.budget
+        }
       } catch (err) {
         error.value = t('restocking.loadError') + err.message
       } finally {
@@ -187,13 +203,19 @@ export default {
       error.value = null
       successOrder.value = null
       try {
-        // If the slider moved within the debounce window, refresh so the order matches it
+        // Make sure the order matches the slider: flush a pending debounce and wait for any
+        // in-flight refresh. If the refresh fails, fetchRecommendations has already set error.
         if (debounceTimer) {
           clearTimeout(debounceTimer)
           debounceTimer = null
-          await fetchRecommendations()
-          if (!data.value || items.value.length === 0) return
+          fetchRecommendations()
         }
+        if (pendingFetch && !(await pendingFetch)) return
+        if (!data.value || data.value.budget !== budget.value) {
+          error.value = t('restocking.outOfDate')
+          return
+        }
+        if (items.value.length === 0) return
         const order = await api.createRestockOrder({
           items: items.value.map(i => ({ sku: i.sku, quantity: i.recommended_quantity })),
           budget: data.value.budget

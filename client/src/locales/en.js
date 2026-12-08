@@ -118,7 +118,8 @@ export default {
       status: 'Status',
       statusSubmitted: 'Submitted',
       leadTimeDays: '{days} days',
-      empty: 'No submitted restocking orders yet'
+      empty: 'No submitted restocking orders yet',
+      loadError: 'Failed to load submitted orders: '
     },
     totalOrders: 'Total Orders',
     totalRevenue: 'Total Revenue',
@@ -171,7 +172,8 @@ export default {
     placingOrder: 'Placing order...',
     orderPlaced: 'Order {orderNumber} submitted successfully.',
     viewInOrders: 'View in Orders',
-    loadError: 'Failed to load recommendations: '
+    loadError: 'Failed to load recommendations: ',
+    outOfDate: 'Recommendations are out of date for this budget. Adjust the budget and try again.'
   },
 
   // Finance/Spending

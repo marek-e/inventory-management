@@ -118,7 +118,8 @@ export default {
       status: 'ステータス',
       statusSubmitted: '送信済み',
       leadTimeDays: '{days}日',
-      empty: '送信済みの補充発注はまだありません'
+      empty: '送信済みの補充発注はまだありません',
+      loadError: '送信済み発注の読み込みに失敗しました: '
     },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
@@ -171,7 +172,8 @@ export default {
     placingOrder: '発注中...',
     orderPlaced: '注文 {orderNumber} を送信しました。',
     viewInOrders: '注文一覧で確認',
-    loadError: '推奨品目の読み込みに失敗しました: '
+    loadError: '推奨品目の読み込みに失敗しました: ',
+    outOfDate: '推奨内容がこの予算に対して最新ではありません。予算を調整して再度お試しください。'
   },
 
   // Finance/Spending

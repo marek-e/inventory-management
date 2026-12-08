@@ -103,6 +103,15 @@ class TestRestockRecommendations:
             ("PSU-501", 2),
         ]
 
+    def test_zero_cost_item_skipped(self, client, monkeypatch):
+        """Test that a growing item with no unit cost is skipped instead of crashing."""
+        widget = next(f for f in mock_data.demand_forecasts if f["item_sku"] == "WDG-001")
+        monkeypatch.setitem(widget, "unit_cost", 0)
+
+        response = client.get("/api/restocking/recommendations?budget=1000000")
+        assert response.status_code == 200
+        assert "WDG-001" not in [i["sku"] for i in response.json()["items"]]
+
     def test_infinite_budget_rejected(self, client):
         """Test that a non-finite budget is a validation error, not a server error."""
         response = client.get("/api/restocking/recommendations?budget=inf")
