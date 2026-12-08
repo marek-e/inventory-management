@@ -130,6 +130,12 @@
   --legend-dot-size: 10px;        /* chart legend dots and swatches */
   --progress-height: 6px;         /* KPI and category progress bars */
 
+  /* Finance */
+  --chart-height: 350px;          /* vertical bar charts */
+  --chart-bar-width: 30px;        /* max width of one revenue or cost bar */
+  --chart-stack-width: 60px;      /* max width of a stacked cost bar */
+  --table-max-height: 400px;      /* scrolling transactions table */
+
   /* Layout */
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 64px;
