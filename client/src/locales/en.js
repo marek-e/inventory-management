@@ -204,6 +204,7 @@ export default {
 
   // Finance/Spending
   finance: {
+    viewCostBreakdown: 'View cost breakdown: {month}',
     title: 'Finance Dashboard',
     description: 'Track revenue, costs, and financial performance',
     totalRevenue: 'Total Revenue',
@@ -370,6 +371,8 @@ export default {
 
   // Tasks Modal
   tasks: {
+    toggleTask: 'Toggle task completion',
+    deleteTask: 'Delete task',
     title: 'My Tasks',
     taskTitle: 'Task Title',
     taskTitlePlaceholder: 'Enter task title...',

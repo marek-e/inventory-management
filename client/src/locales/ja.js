@@ -204,6 +204,7 @@ export default {
 
   // Finance/Spending
   finance: {
+    viewCostBreakdown: 'コスト内訳を表示: {month}',
     title: '財務ダッシュボード',
     description: '収益、コスト、財務パフォーマンスの追跡',
     totalRevenue: '総収益',
@@ -370,6 +371,8 @@ export default {
 
   // Tasks Modal
   tasks: {
+    toggleTask: 'タスクの完了を切り替え',
+    deleteTask: 'タスクを削除',
     title: 'マイタスク',
     taskTitle: 'タスク名',
     taskTitlePlaceholder: 'タスク名を入力...',

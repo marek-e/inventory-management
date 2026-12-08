@@ -181,7 +181,9 @@
                   v-for="item in backlogItems"
                   :key="item.id"
                   class="clickable-row"
+                  tabindex="0"
                   @click="showBacklogDetail(item)"
+                  @keydown.enter="showBacklogDetail(item)"
                 >
                   <td><strong>{{ item.order_id }}</strong></td>
                   <td><strong>{{ item.item_sku }}</strong></td>
@@ -248,7 +250,9 @@
                   v-for="item in topProducts"
                   :key="item.sku"
                   class="clickable-row"
+                  tabindex="0"
                   @click="showProductDetail(item)"
+                  @keydown.enter="showProductDetail(item)"
                 >
                   <td><strong>{{ translateProductName(item.name) }}</strong></td>
                   <td>{{ item.sku }}</td>
