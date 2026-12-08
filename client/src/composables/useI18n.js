@@ -17,7 +17,16 @@ const currentCurrency = computed(() => {
 })
 
 export function useI18n() {
+  // A count of 1 uses the `<key>_one` variant when a locale defines it
   const t = (key, params = {}) => {
+    if (params.count === 1) {
+      const singular = lookup(`${key}_one`, params)
+      if (singular !== `${key}_one`) return singular
+    }
+    return lookup(key, params)
+  }
+
+  const lookup = (key, params) => {
     const keys = key.split('.')
     let value = translations[currentLocale.value]
 
