@@ -1,10 +1,10 @@
 <template>
-  <div class="filters-bar">
+  <div v-if="visibleFilters.length" class="filters-bar">
     <div class="filters-container">
       <div class="filters-grid">
-        <div class="filter-group">
-          <label>{{ t('filters.timePeriod') }}</label>
-          <select v-model="selectedPeriod" class="filter-select">
+        <div v-if="visibleFilters.includes('period')" class="filter-group">
+          <label for="filter-period">{{ t('filters.timePeriod') }}</label>
+          <select id="filter-period" v-model="selectedPeriod" class="filter-select">
             <option value="all">{{ t('filters.allMonths') }}</option>
             <option value="2025-01">{{ t('months.january') }}</option>
             <option value="2025-02">{{ t('months.february') }}</option>
@@ -21,9 +21,9 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.location') }}</label>
-          <select v-model="selectedLocation" class="filter-select">
+        <div v-if="visibleFilters.includes('location')" class="filter-group">
+          <label for="filter-location">{{ t('filters.location') }}</label>
+          <select id="filter-location" v-model="selectedLocation" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="San Francisco">{{ t('warehouses.sanFrancisco') }}</option>
             <option value="London">{{ t('warehouses.london') }}</option>
@@ -31,9 +31,9 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.category') }}</label>
-          <select v-model="selectedCategory" class="filter-select">
+        <div v-if="visibleFilters.includes('category')" class="filter-group">
+          <label for="filter-category">{{ t('filters.category') }}</label>
+          <select id="filter-category" v-model="selectedCategory" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="circuit boards">{{ t('categories.circuitBoards') }}</option>
             <option value="sensors">{{ t('categories.sensors') }}</option>
@@ -43,9 +43,9 @@
           </select>
         </div>
 
-        <div class="filter-group">
-          <label>{{ t('filters.orderStatus') }}</label>
-          <select v-model="selectedStatus" class="filter-select">
+        <div v-if="visibleFilters.includes('status')" class="filter-group">
+          <label for="filter-status">{{ t('filters.orderStatus') }}</label>
+          <select id="filter-status" v-model="selectedStatus" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
             <option value="delivered">{{ t('status.delivered') }}</option>
             <option value="shipped">{{ t('status.shipped') }}</option>
@@ -56,26 +56,31 @@
       </div>
 
       <button
+        v-if="activeVisible"
+        type="button"
         class="reset-filters-btn"
         @click="resetFilters"
-        :disabled="!hasActiveFilters"
-        title="Reset all filters"
+        :title="t('filters.reset')"
+        :aria-label="t('filters.reset')"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
-        </svg>
+        <RotateCcw class="icon" aria-hidden="true" />
       </button>
     </div>
   </div>
 </template>
 
 <script>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { RotateCcw } from '@lucide/vue'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 
 export default {
   name: 'FilterBar',
+  components: { RotateCcw },
   setup() {
+    const route = useRoute()
     const {
       selectedPeriod,
       selectedLocation,
@@ -87,6 +92,18 @@ export default {
 
     const { t } = useI18n()
 
+    // Visibility only: which filters this route reads, and whether any of them is set
+    const visibleFilters = computed(() => route.meta.filters || [])
+    const activeVisible = computed(() => {
+      const values = {
+        period: selectedPeriod.value,
+        location: selectedLocation.value,
+        category: selectedCategory.value,
+        status: selectedStatus.value
+      }
+      return visibleFilters.value.some((name) => values[name] !== 'all')
+    })
+
     return {
       t,
       selectedPeriod,
@@ -94,7 +111,9 @@ export default {
       selectedCategory,
       selectedStatus,
       hasActiveFilters,
-      resetFilters
+      resetFilters,
+      visibleFilters,
+      activeVisible
     }
   }
 }
@@ -102,93 +121,82 @@ export default {
 
 <style scoped>
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
+  min-width: 0;
 }
 
 .filters-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .filters-grid {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
 }
 
 .filter-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .filter-group label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .filter-select {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  font-size: 0.813rem;
-  color: #0f172a;
-  background: white;
+  height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  background: var(--color-surface);
   cursor: pointer;
-  transition: all 0.2s;
-  font-weight: 500;
-  min-width: 140px;
+  font-weight: var(--weight-medium);
+  max-width: 100%;
 }
 
 .filter-select:hover {
-  border-color: #94a3b8;
+  background: var(--color-surface-hover);
 }
 
-.filter-select:focus {
+.filter-select:focus-visible,
+.reset-filters-btn:focus-visible {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 .reset-filters-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.4rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  color: #64748b;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
   cursor: pointer;
-  transition: all 0.2s;
   flex-shrink: 0;
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
-.reset-filters-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #0f172a;
+.reset-filters-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
-.reset-filters-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.reset-filters-btn svg {
-  width: 18px;
-  height: 18px;
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 </style>

@@ -1,66 +1,53 @@
 <template>
-  <div class="language-switcher">
+  <div ref="root" class="language-switcher">
     <button
+      ref="trigger"
+      type="button"
       class="language-button"
+      :class="{ collapsed }"
+      :aria-expanded="isDropdownOpen"
+      aria-controls="language-popover"
+      :aria-label="collapsed ? localeName : undefined"
+      :title="collapsed ? localeName : undefined"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        class="globe-icon"
-      >
-        <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M3 10H17" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M10 3C10 3 7.5 5.5 7.5 10C7.5 14.5 10 17 10 17" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M10 3C10 3 12.5 5.5 12.5 10C12.5 14.5 10 17 10 17" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
-      <span class="language-label">{{ localeName }}</span>
-      <svg
-        class="chevron"
-        :class="{ 'chevron-open': isDropdownOpen }"
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-      >
-        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
+      <Globe class="icon" aria-hidden="true" />
+      <template v-if="!collapsed">
+        <span class="language-label">{{ localeName }}</span>
+        <ChevronUp class="icon-sm chevron" :class="{ 'chevron-open': isDropdownOpen }" aria-hidden="true" />
+      </template>
     </button>
-
-    <div v-if="isDropdownOpen" class="dropdown-menu">
+    <div v-if="isDropdownOpen" id="language-popover" class="popover">
       <button
         v-for="locale in availableLocales"
         :key="locale"
-        class="dropdown-item"
+        type="button"
+        class="popover-item"
         :class="{ active: currentLocale === locale }"
-        @mousedown.prevent="selectLanguage(locale)"
+        :aria-pressed="currentLocale === locale"
+        @click="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
-        <svg
-          v-if="currentLocale === locale"
-          width="18"
-          height="18"
-          viewBox="0 0 18 18"
-          fill="none"
-          class="check-icon"
-        >
-          <path d="M4 9L7.5 12.5L14 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <Check v-if="currentLocale === locale" class="icon-sm" aria-hidden="true" />
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch, onBeforeUnmount } from 'vue'
+import { Globe, ChevronUp, Check } from '@lucide/vue'
 import { useI18n } from '../composables/useI18n'
+
+defineProps({
+  collapsed: { type: Boolean, default: false }
+})
 
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
 const isDropdownOpen = ref(false)
+const root = ref(null)
+const trigger = ref(null)
 
 const languageNames = {
   en: 'English',
@@ -75,17 +62,41 @@ const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
-  // Delay to allow mousedown events on dropdown items to fire first
-  setTimeout(() => {
-    isDropdownOpen.value = false
-  }, 200)
+const close = (returnFocus) => {
+  isDropdownOpen.value = false
+  if (returnFocus && trigger.value) trigger.value.focus()
 }
 
 const selectLanguage = (locale) => {
   setLocale(locale)
-  isDropdownOpen.value = false
+  close(true)
 }
+
+const onDocumentClick = (event) => {
+  if (root.value && !root.value.contains(event.target)) isDropdownOpen.value = false
+}
+
+const onKeydown = (event) => {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    close(true)
+  }
+}
+
+watch(isDropdownOpen, (open) => {
+  if (open) {
+    document.addEventListener('click', onDocumentClick)
+    document.addEventListener('keydown', onKeydown)
+  } else {
+    document.removeEventListener('click', onDocumentClick)
+    document.removeEventListener('keydown', onKeydown)
+  }
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <style scoped>
@@ -96,88 +107,107 @@ const selectLanguage = (locale) => {
 .language-button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  font-size: 0.875rem;
-  color: #334155;
+  transition: background-color var(--duration-fast) var(--ease);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+}
+
+.language-button.collapsed {
+  justify-content: center;
+  width: var(--control-height);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
 }
 
 .language-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--color-surface-hover);
 }
 
-.globe-icon {
-  color: #64748b;
+.language-button:focus-visible,
+.popover-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.icon-sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
   flex-shrink: 0;
 }
 
 .language-label {
-  font-weight: 500;
+  flex: 1;
+  text-align: left;
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
-  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform var(--duration) var(--ease);
 }
 
 .chevron-open {
   transform: rotate(180deg);
 }
 
-.dropdown-menu {
+.popover {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  min-width: 160px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  overflow: hidden;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  width: var(--popover-width);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-popover);
 }
 
-.dropdown-item {
+.popover-item {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  gap: var(--space-3);
+  height: var(--control-height);
+  padding: 0 var(--space-3);
   background: none;
   border: none;
+  border-radius: var(--radius-md);
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #334155;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
 }
 
-.dropdown-item:hover {
-  background: #f8fafc;
+.popover-item:hover {
+  background: var(--color-surface-hover);
 }
 
-.dropdown-item.active {
-  background: #eff6ff;
-  color: #2563eb;
+.popover-item.active {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
 }
 
 .language-name {
   flex: 1;
-}
-
-.check-icon {
-  color: #2563eb;
-  flex-shrink: 0;
 }
 </style>
