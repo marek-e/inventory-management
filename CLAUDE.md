@@ -25,6 +25,11 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 - **ALWAYS use Playwright MCP tools** (`mcp__playwright__*`) for browser testing
   - Test against: `http://localhost:3000` (frontend), `http://localhost:8001` (API)
 
+### In GitHub Actions
+When running in CI through `claude-code-action`, the GitHub and Playwright MCP servers above are not available: the two MCP rules do not apply there.
+- For GitHub, use the tools the action provides.
+- Verify changes without a browser: `cd server && uv run pytest ../tests -q` for the backend, `cd client && npm run build` for the frontend.
+
 ## Stack
 - **Frontend**: Vue 3 + Composition API + Vite (port 3000)
 - **Backend**: Python FastAPI (port 8001)
