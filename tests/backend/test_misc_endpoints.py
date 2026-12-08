@@ -26,6 +26,12 @@ class TestDemandEndpoints:
             assert "trend" in forecast
             assert "period" in forecast
 
+        for forecast in data:
+            assert isinstance(forecast["unit_cost"], (int, float))
+            assert forecast["unit_cost"] > 0
+            assert isinstance(forecast["lead_time_days"], int)
+            assert forecast["lead_time_days"] > 0
+
     def test_demand_forecast_trends(self, client):
         """Test that demand forecasts have valid trend values."""
         response = client.get("/api/demand")
