@@ -1,104 +1,79 @@
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="isOpen && product" class="modal-overlay" @click.self="close">
-        <div
-          ref="panelRef"
-          class="modal-container"
-          role="dialog"
-          aria-modal="true"
-          tabindex="-1"
-          aria-labelledby="product-modal-title"
-        >
-          <div class="modal-header">
-            <h3 id="product-modal-title" class="modal-title">Product Details</h3>
-            <button type="button" class="btn btn-ghost close-button" :aria-label="t('common.close')" @click="close">
-              <X class="icon" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="modal-body">
-            <div class="item-header">
-              <div class="icon-tile">
-                <Package class="tile-icon" aria-hidden="true" />
-              </div>
-              <div class="item-title-section">
-                <h4 class="item-name">{{ product.name }}</h4>
-                <div class="item-sku">SKU: {{ product.sku }}</div>
-              </div>
-              <span :class="['badge', getStockBadgeClass(product.stockLevel)]">
-                {{ product.stockLevel }}
-              </span>
-            </div>
-
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Category</div>
-                <div class="info-value">{{ product.category }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Warehouse</div>
-                <div class="info-value">{{ product.warehouse }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Units Ordered</div>
-                <div class="info-value">{{ product.unitsOrdered }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Total Revenue</div>
-                <div class="info-value">{{ currencySymbol }}{{ product.revenue.toLocaleString() }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Current Stock</div>
-                <div class="info-value">{{ product.quantityOnHand }} units</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Reorder Point</div>
-                <div class="info-value">{{ product.reorderPoint }} units</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">First Order Date</div>
-                <div class="info-value">{{ formatDate(product.firstOrderDate) }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Stock Status</div>
-                <div class="info-value">
-                  <span :class="['badge', getStockBadgeClass(product.stockLevel)]">
-                    {{ product.stockLevel }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button class="btn btn-secondary" @click="close">Close</button>
-          </div>
-        </div>
+  <BaseModal :open="isOpen && !!product" :title="t('modals.product.title')" @close="close">
+    <div class="item-header">
+      <div class="icon-tile" :class="stockBadgeClass" aria-hidden="true">
+        <Package class="tile-icon" aria-hidden="true" />
       </div>
-    </Transition>
-  </Teleport>
+      <div class="item-title-section">
+        <h3 class="item-name">{{ translateProductName(product.name) }}</h3>
+        <div class="item-sku">{{ t('modals.skuLabel', { sku: product.sku }) }}</div>
+      </div>
+      <span :class="['badge', stockBadgeClass]">
+        {{ stockLevelLabel }}
+      </span>
+    </div>
+
+    <dl class="info-grid">
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.category') }}</dt>
+        <dd class="info-value">{{ translateCategory(product.category) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.warehouse') }}</dt>
+        <dd class="info-value">{{ isUnknown(product.warehouse) ? t('modals.unknown') : translateWarehouse(product.warehouse) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.product.unitsOrdered') }}</dt>
+        <dd class="info-value">{{ formatNumber(product.unitsOrdered) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.product.totalRevenue') }}</dt>
+        <dd class="info-value">{{ formatCurrency(product.revenue, currentCurrency) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.product.currentStock') }}</dt>
+        <dd class="info-value">{{ product.quantityOnHand == null ? t('common.notAvailable') : t('modals.units', { count: product.quantityOnHand }) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.reorderPoint') }}</dt>
+        <dd class="info-value">{{ product.reorderPoint == null ? t('common.notAvailable') : t('modals.units', { count: product.reorderPoint }) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.product.firstOrderDate') }}</dt>
+        <dd class="info-value">{{ formatDate(product.firstOrderDate, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.product.stockStatus') }}</dt>
+        <dd class="info-value">
+          <span :class="['badge', stockBadgeClass]">{{ stockLevelLabel }}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <template #footer>
+      <button type="button" class="btn btn-secondary" @click="close">{{ t('common.close') }}</button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { Package, X } from '@lucide/vue'
+import { computed } from 'vue'
+import { Package } from '@lucide/vue'
+import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
-import { useModalDismiss } from '../composables/useModalDismiss'
+import { formatCurrency } from '../utils/currency'
+import { formatDate } from '../utils/date'
 
-const { t, currentCurrency } = useI18n()
-const panelRef = ref(null)
+const DATE_LONG = { year: 'numeric', month: 'long', day: 'numeric' }
 
-const currencySymbol = computed(() => {
-  return currentCurrency.value === 'JPY' ? '¥' : '$'
-})
+const { t, currentLocale, currentCurrency, translateProductName, translateWarehouse } = useI18n()
 
 const props = defineProps({
   isOpen: {
@@ -117,99 +92,41 @@ const close = () => {
   emit('close')
 }
 
-useModalDismiss(() => props.isOpen && !!props.product, close, panelRef)
-
-const formatDate = (dateString) => {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
+// Dashboard sends English stock levels ('In Stock' | 'Low Stock' | 'Out of Stock' | 'Unknown').
+const STOCK_LEVELS = {
+  'In Stock': { key: 'status.inStock', badge: 'success' },
+  'Low Stock': { key: 'status.lowStock', badge: 'warning' },
+  'Out of Stock': { key: 'modals.outOfStock', badge: 'danger' },
+  'Unknown': { key: 'modals.unknown', badge: 'info' }
 }
 
-const getStockBadgeClass = (stockLevel) => {
-  if (stockLevel === 'In Stock') return 'success'
-  if (stockLevel === 'Low Stock') return 'warning'
-  if (stockLevel === 'Out of Stock') return 'danger'
-  return 'info'
+const stockLevelInfo = computed(() => STOCK_LEVELS[props.product?.stockLevel] || null)
+const stockBadgeClass = computed(() => stockLevelInfo.value?.badge || 'info')
+const stockLevelLabel = computed(() => {
+  if (stockLevelInfo.value) return t(stockLevelInfo.value.key)
+  return props.product?.stockLevel || t('modals.unknown')
+})
+
+const formatNumber = (value) => {
+  const number = Number(value)
+  if (!Number.isFinite(number)) return t('common.notAvailable')
+  return number.toLocaleString(currentLocale.value === 'ja' ? 'ja-JP' : 'en-US')
+}
+
+// "Circuit Boards" -> categories.circuitBoards
+const isUnknown = (value) => !value || value === 'Unknown'
+
+const translateCategory = (category) => {
+  if (isUnknown(category)) return t('modals.unknown')
+  const words = String(category).split(/\s+/)
+  const camel = words.map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('')
+  const key = `categories.${camel}`
+  const label = t(key)
+  return label === key ? category : label
 }
 </script>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-modal);
-  padding: var(--space-4);
-}
-
-.modal-container {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  max-width: var(--modal-width);
-  width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  outline: none;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.modal-title {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  color: var(--color-text);
-}
-
-.close-button {
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-.modal-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-6);
-}
-
-.modal-footer {
-  padding: var(--space-4) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
-
 .icon-tile {
   width: var(--icon-tile);
   height: var(--icon-tile);
@@ -247,6 +164,7 @@ const getStockBadgeClass = (stockLevel) => {
 }
 
 .item-name {
+  overflow-wrap: anywhere;
   margin: 0 0 var(--space-1) 0;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
@@ -260,6 +178,7 @@ const getStockBadgeClass = (stockLevel) => {
 }
 
 .info-grid {
+  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--grid-min-stat), 1fr));
   gap: var(--space-6);
@@ -281,6 +200,8 @@ const getStockBadgeClass = (stockLevel) => {
 }
 
 .info-value {
+  margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-base);
   color: var(--color-text);
   font-weight: var(--weight-medium);
@@ -329,17 +250,6 @@ const getStockBadgeClass = (stockLevel) => {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   margin-top: var(--space-1);
-}
-
-/* Modal transition animations */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity var(--duration) var(--ease);
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
 }
 
 @media (max-width: 640px) {

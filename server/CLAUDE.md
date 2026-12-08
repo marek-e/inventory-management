@@ -7,9 +7,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 ```bash
 # From server directory
 uv run python main.py
-# Server runs on http://localhost:8001
-# API docs at http://localhost:8001/docs
+# Server runs on http://127.0.0.1:8001
+# API docs at http://127.0.0.1:8001/docs (not served when APP_ENV=production)
 ```
+
+### Configuration (environment variables)
+
+Read once at import by `load_settings()` in `main.py`. The app itself is built by `create_app(settings)`, and tests build their own apps with `create_app(Settings(...))`.
+
+- `API_TOKEN`: when set, every POST/PUT/PATCH/DELETE under `/api` needs `Authorization: Bearer <token>`, checked in constant time by `ApiGuardMiddleware`, or it gets a 401. When unset, writes are open and a warning is logged at startup.
+- `APP_ENV`: `production` turns off `/docs`, `/redoc` and `/openapi.json`. Startup then fails if `API_TOKEN` is unset or `CORS_ORIGINS` contains `*`.
+- `HOST` (default `127.0.0.1`), `PORT` (default `8001`).
+- `CORS_ORIGINS`: comma-separated allowlist. Default `http://localhost:3000,http://127.0.0.1:3000`.
+
+Never put a real token in code, tests or committed files.
+
+### Middleware stack (outermost first)
+
+`SecurityHeadersMiddleware` (nosniff, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a strict CSP except on the docs pages) → `CORSMiddleware` (no credentials, `X-Total-Count` exposed) → `GZipMiddleware` (responses of 1 KB or more) → `ApiGuardMiddleware` (bearer auth, then a 64 KB body cap that returns 413 and also counts chunked bodies) → routes. CORS sits outside the guard so the frontend can read 401/413 errors.
 
 ## Development Best Practices
 
@@ -22,7 +37,9 @@ uv run python main.py
 - Keep URLs simple and predictable
 
 **Request/Response:**
-- Always validate input with Pydantic models
+- Always validate input with Pydantic models, with bounds on every field: `Field(ge=, le=)` for numbers (`allow_inf_nan=False` for floats), and the `Text(max)` helper for trimmed, length-bounded strings. Request models use `ConfigDict(extra="forbid")`.
+- Build stored records from an explicit field list, never `**request.model_dump()`, so a request can't set server-controlled fields like `id` or `status`.
+- Lists that clients can grow (`tasks`, `purchase_orders`, `restock_orders`) have caps (`MAX_TASKS`, ...). Return 409 when one is full.
 - Return consistent response structure
 - Include error details in error responses
 - Use ISO 8601 for dates (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS)
@@ -103,7 +120,8 @@ def filter_data(data, warehouse=None, category=None):
 ```
 
 **Date/Time Filtering:**
-- Support both direct month match (2025-01) and quarters (Q1-2025)
+- `month` accepts `YYYY-MM`, a quarter (`Q1-2025`) or `all`, enforced by `MonthParam` (any other value gets a 422). Matching compares `order_date[:7]` exactly. Use `select_orders()` for the standard order filters.
+- `GET /api/orders` takes optional `limit` (1-500) and `offset`, and always sets `X-Total-Count`.
 - Parse date strings safely
 - Handle missing/null dates gracefully
 - Consider timezone if adding real database
@@ -127,7 +145,7 @@ def get_item(item_id: str):
 
 **Best Practices:**
 - Return 404 for "not found" errors
-- Return 400 for bad input/validation errors
+- Return 422 for out-of-range input (Pydantic), 400 for business-rule violations, 409 for conflicts and full lists, 413 for oversized bodies (middleware), 401 for a missing or invalid token (middleware)
 - Return 500 for server errors (let FastAPI handle these)
 - Include helpful error messages
 - Log errors for debugging
@@ -154,15 +172,9 @@ def get_item(item_id: str):
 
 ### CORS Configuration
 
-**Development:**
-- Allow all origins during development (`allow_origins=["*"]`)
-- Useful for frontend dev server on different port
-
-**Production:**
-- Restrict to specific origins only
-- Example: `allow_origins=["https://yourdomain.com"]`
-- Never use wildcard (*) in production
-- Configure based on deployment environment
+- The allowlist comes from `CORS_ORIGINS`. Never use `"*"`, and never combine a wildcard with credentials.
+- `allow_credentials=False` (auth is a bearer header, not cookies). Methods: GET/POST/PATCH/DELETE. Headers: Authorization, Content-Type.
+- When you add a response header the frontend must read, add it to `expose_headers`.
 
 ### Testing API Endpoints
 
@@ -196,6 +208,7 @@ def test_endpoint(client):
 
 **In-Memory Data:**
 - Fast reads (no database queries)
+- Aggregates over static data (the date-sorted order list, the restock budget cap) are computed once at import. Reports are computed per request because they honor the global filters. Never precompute anything derived from `tasks`, `purchase_orders` or `restock_orders`.
 - No indexing needed for demo
 - All filtering happens in Python
 - Reasonable for small datasets (<10K items)
@@ -271,16 +284,15 @@ server/
 - Never commit secrets to git
 
 **Current State:**
-- No authentication (demo only)
-- CORS allows all origins
-- No rate limiting
-- No input validation beyond types
-- Suitable for local development only
+- One shared bearer token (`API_TOKEN`) on writes. There are no per-user accounts and tasks have no owner.
+- CORS allowlist, security headers, 64 KB body limit, field bounds, list caps
+- Server-side restock budget cap (`MAX_RESTOCK_BUDGET`, which mirrors the Restocking slider's max)
+- No rate limiting, no persistence
 
 ## Quick Reference
 
 **Start server:** `uv run python main.py`
 **API docs:** http://localhost:8001/docs
-**Run tests:** `cd ../tests && uv run pytest backend/ -v`
+**Run tests:** `uv run pytest ../tests -q` (from `server/`)
 **Add endpoint:** Define model → Add route → Write tests
 **Add filter:** Add query param → Check 'all' value → Filter data

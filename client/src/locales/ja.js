@@ -9,13 +9,42 @@ export default {
     reports: 'レポート',
     restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    mainLabel: 'メイン',
+    skipToContent: 'メインコンテンツへスキップ'
   },
 
   // Reports
   reports: {
-    title: 'パフォーマンスレポート',
-    description: '四半期の業績指標と月次の推移を表示'
+    title: '業績レポート',
+    description: '四半期ごとの業績指標と月次トレンドを表示',
+    quarterLabel: '{year}年 第{quarter}四半期',
+    quarterly: {
+      title: '四半期業績',
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総売上',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '納品完了率'
+    },
+    monthlyTrend: {
+      title: '月次売上推移',
+      chartLabel: '月別売上。{summary}'
+    },
+    monthOverMonth: {
+      title: '前月比分析',
+      month: '月',
+      orders: '注文数',
+      revenue: '売上',
+      change: '増減額',
+      growthRate: '成長率'
+    },
+    summary: {
+      totalRevenue: '総売上',
+      avgMonthlyRevenue: '月平均売上',
+      totalOrders: '総注文数',
+      bestQuarter: '最高業績の四半期'
+    }
   },
 
   // App shell
@@ -39,6 +68,9 @@ export default {
   // Dashboard
   dashboard: {
     title: '概要',
+    loadError: '概要を読み込めませんでした。',
+    updating: '更新中…',
+    listSeparator: '、',
     kpi: {
       title: '主要業績評価指標',
       inventoryTurnover: '在庫回転率',
@@ -60,7 +92,8 @@ export default {
       avgOrderValue: '平均注文額',
       onTimeRate: '定時配達率',
       avgFulfillmentDays: '平均履行日数',
-      total: '合計'
+      total: '合計',
+      chartLabel: '注文ステータスの内訳（合計{total}件）：{parts}'
     },
     ordersByMonth: {
       title: '月別注文数'
@@ -81,7 +114,13 @@ export default {
       daysDelayed: '遅延日数',
       priority: '優先度',
       unitsShort: '単位不足',
-      days: '日'
+      days: '日',
+      actions: '操作',
+      createPO: '発注書作成',
+      viewPO: '発注書表示',
+      createPOFor: '注文{id}の発注書作成',
+      viewPOFor: '注文{id}の発注書表示',
+      viewDetails: '注文{id}の不足詳細を表示'
     },
     topProducts: {
       title: '収益別トップ製品',
@@ -94,7 +133,9 @@ export default {
       unitsOrdered: '注文数量',
       firstOrder: '初回注文',
       inStock: '在庫あり',
-      lowStock: '在庫僅少'
+      lowStock: '在庫僅少',
+      unknown: '不明',
+      viewDetails: '{name}の詳細を表示'
     }
   },
 
@@ -104,8 +145,11 @@ export default {
     description: 'すべての在庫品目の追跡と管理',
     stockLevels: '在庫レベル',
     skus: 'SKU',
-    searchPlaceholder: '品目名で検索...',
+    searchPlaceholder: '品目名またはSKUで検索...',
+    searchLabel: '在庫品目を検索',
     clearSearch: '検索をクリア',
+    viewDetails: '{name} の詳細を表示',
+    empty: '現在のフィルターに一致する品目はありません',
     totalItems: '総品目数',
     totalValue: '総価値',
     lowStockItems: '在庫僅少品目',
@@ -132,6 +176,8 @@ export default {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    empty: '現在のフィルターに一致する注文はありません',
+    pagination: '注文のページ',
     submittedOrders: {
       title: '送信済み発注',
       orderNumber: '注文番号',
@@ -144,7 +190,7 @@ export default {
       statusSubmitted: '送信済み',
       leadTimeDays: '{days}日',
       empty: '送信済みの補充発注はまだありません',
-      loadError: '送信済み発注の読み込みに失敗しました: '
+      loadError: '送信済み発注の読み込みに失敗しました。'
     },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
@@ -198,7 +244,8 @@ export default {
     placingOrder: '発注中...',
     orderPlaced: '注文 {orderNumber} を送信しました。',
     viewInOrders: '注文一覧で確認',
-    loadError: '推奨品目の読み込みに失敗しました: ',
+    loadError: '推奨品目の読み込みに失敗しました。',
+    orderError: '発注に失敗しました。',
     outOfDate: '推奨内容がこの予算に対して最新ではありません。予算を調整して再度お試しください。'
   },
 
@@ -237,7 +284,30 @@ export default {
       description: '説明',
       vendor: 'ベンダー',
       date: '日付',
-      amount: '金額'
+      amount: '金額',
+      category: 'カテゴリ',
+      type: '種別',
+      warehouse: '倉庫',
+      detailTitle: '取引 {id}',
+      viewDetails: '取引 {id} の詳細を表示',
+      empty: 'この期間の取引はありません。'
+    },
+    valueLabel: '{label}: {value}',
+    chartRevenueSummary: '月別の収益と総コスト。{summary}',
+    chartRevenueMonth: '{month}: 収益 {revenue}、コスト {costs}',
+    chartCostSummary: '種類別の月別コスト。月を選択すると内訳を表示します。',
+    chartCostMonth: '{month}: 合計 {total}（{breakdown}）。内訳を表示',
+    changeVsPrevious: '前期比',
+    transactionTypes: {
+      purchase: '購入',
+      operational: '運営',
+      overhead: '間接費'
+    },
+    transactionCategories: {
+      operational: '運営',
+      labor: '人件費',
+      overhead: '間接費',
+      widgets: 'ウィジェット'
     }
   },
 
@@ -251,6 +321,10 @@ export default {
     itemsCount: '{count}件',
     itemsCount_one: '{count}件',
     more: 'さらに...',
+    moreCount: 'ほか{count}件',
+    empty: '現在のフィルターに一致する予測はありません',
+    periodNextDays: '今後{count}日間',
+    periodNextMonths: '今後{count}か月',
     demandForecasts: '需要予測',
     table: {
       sku: 'SKU',
@@ -271,6 +345,7 @@ export default {
     orderStatus: '注文ステータス',
     all: 'すべて',
     allMonths: 'すべての月',
+    title: 'フィルター',
     reset: 'フィルターをリセット'
   },
 
@@ -354,7 +429,12 @@ export default {
   profile: {
     profileDetails: 'プロフィール詳細',
     myTasks: 'マイタスク',
-    logout: 'ログアウト'
+    logout: 'ログアウト',
+    buttonLabel: 'アカウントメニュー: {name}',
+    menuLabel: 'アカウント',
+    pendingTasks: '未完了のタスク {count} 件',
+    pendingTasks_one: '未完了のタスク 1 件',
+    logoutNotice: 'このデモではログアウトできません。実際のアプリではセッションを終了し、サインイン画面に戻ります。'
   },
 
   // Profile Details Modal
@@ -371,22 +451,39 @@ export default {
 
   // Tasks Modal
   tasks: {
-    toggleTask: 'タスクの完了を切り替え',
-    deleteTask: 'タスクを削除',
     title: 'マイタスク',
     taskTitle: 'タスク名',
     taskTitlePlaceholder: 'タスク名を入力...',
     priority: '優先度',
     dueDate: '期限',
     addTask: 'タスクを追加',
-    noTasks: 'タスクがありません。上記からタスクを追加してください！'
+    noTasks: 'タスクがありません。上記からタスクを追加してください！',
+    titleLength: '{count}/{max}文字',
+    adding: '追加中...',
+    listLabel: 'タスク一覧',
+    delete: 'タスクを削除',
+    deleteTask: 'タスクを削除: {title}',
+    due: {
+      today: '今日',
+      tomorrow: '明日',
+      yesterday: '昨日',
+      daysAgo: '{count}日前',
+      inDays: '{count}日後'
+    },
+    status: {
+      completed: '完了',
+      overdue: '期限超過',
+      dueSoon: 'もうすぐ期限',
+      upcoming: '予定'
+    }
   },
 
   // Language
   language: {
     english: 'English',
     japanese: '日本語',
-    selectLanguage: '言語を選択'
+    selectLanguage: '言語を選択',
+    buttonLabel: '言語: {name}'
   },
 
   // Purchase orders
@@ -410,7 +507,78 @@ export default {
     totalCost: '合計金額',
     status: 'ステータス',
     createdDate: '作成日',
-    noNotes: 'なし'
+    noNotes: 'なし',
+    createdMessage: '発注書 {id} を作成しました。',
+    done: '完了',
+    discardPrompt: 'この発注書を破棄しますか？入力内容は失われます。',
+    keepEditing: '編集を続ける',
+    discard: '破棄',
+    notesCount: '{count}/{max}文字',
+    statuses: {
+      pending: '保留中',
+      ordered: '発注済み',
+      received: '入荷済み',
+      cancelled: 'キャンセル'
+    },
+    validation: {
+      supplierRequired: '仕入先名を入力してください。',
+      supplierTooLong: '仕入先名は{max}文字以内で入力してください。',
+      quantityRange: '{min}から{max}までの整数を入力してください。',
+      unitCostPositive: '0より大きい単価を入力してください。',
+      unitCostMax: '単価は{max}以下で入力してください。',
+      dateRequired: '納品予定日を選択してください。',
+      datePast: '納品予定日に過去の日付は指定できません。',
+      notesTooLong: '備考は{max}文字以内で入力してください。'
+    }
+  },
+  modals: {
+    location: '保管場所',
+    units: '{count}個',
+    days: '{count}日',
+    skuLabel: 'SKU: {sku}',
+    status: 'ステータス',
+    category: 'カテゴリー',
+    warehouse: '倉庫',
+    reorderPoint: '発注点',
+    outOfStock: '在庫切れ',
+    unknown: '不明',
+    backlog: {
+      title: '在庫不足の詳細',
+      priorityBadge: '優先度: {priority}',
+      shortageAmount: '不足数',
+      daysDelayed: '遅延日数',
+      orderId: '注文ID',
+      itemSku: '品目SKU',
+      quantityNeeded: '必要数量',
+      quantityAvailable: '在庫数量',
+      expectedDate: '入荷予定日'
+    },
+    cost: {
+      title: '{month}のコスト内訳',
+      totalCosts: '総コスト',
+      procurement: '調達',
+      operational: '運営',
+      labor: '人件費',
+      overhead: '間接費',
+      percentOfTotal: '全体の{percent}%'
+    },
+    inventory: {
+      title: '在庫品目の詳細',
+      quantityOnHand: '手持在庫数',
+      stockLevel: '在庫レベル',
+      vsReorderPoint: '発注点比',
+      unitsRemaining: '発注点までの余裕',
+      unitCost: '単価',
+      totalValue: '在庫金額'
+    },
+    product: {
+      title: '製品詳細',
+      unitsOrdered: '注文数量',
+      totalRevenue: '総売上',
+      currentStock: '現在の在庫',
+      firstOrderDate: '初回注文日',
+      stockStatus: '在庫ステータス'
+    }
   },
 
   // Common
@@ -425,7 +593,25 @@ export default {
     search: '検索',
     filter: 'フィルター',
     export: 'エクスポート',
-    items: '件'
+    items: '件',
+    retry: '再試行',
+    notAvailable: '該当なし',
+    previous: '前へ',
+    next: '次へ',
+    pageOf: '{page} / {total} ページ',
+    showingRange: '{total} 件中 {from}–{to} 件を表示'
+  },
+
+  errors: {
+    network: 'サーバーに接続できません。接続を確認して再試行してください。',
+    server: 'サーバーで問題が発生しました。再試行してください。',
+    validation: '無効な値があります: {detail}',
+    notFound: '指定された項目が見つかりません。',
+    unauthorized: 'この操作を行う権限がありません。',
+    tooLarge: 'リクエストが大きすぎます。',
+    conflict: '現在の状態と競合しています: {detail}',
+    loadFailed: 'データの読み込みに失敗しました。',
+    saveFailed: '変更の保存に失敗しました。'
   },
 
   // Product Names

@@ -1,30 +1,43 @@
 <template>
-  <div ref="root" class="language-switcher" @focusout="onFocusOut">
+  <div
+    ref="rootRef"
+    class="language-switcher"
+    @keydown="onKeydown"
+    @focusout="onFocusout"
+  >
     <button
-      ref="trigger"
+      ref="triggerRef"
       type="button"
       class="language-button"
       :class="{ collapsed }"
-      :aria-expanded="isDropdownOpen"
+      :aria-expanded="isOpen ? 'true' : 'false'"
       aria-controls="language-popover"
-      :aria-label="collapsed ? localeName : undefined"
+      :aria-label="t('language.buttonLabel', { name: localeName })"
       :title="collapsed ? localeName : undefined"
-      @click="toggleDropdown"
+      @click="toggle"
     >
       <Globe class="icon" aria-hidden="true" />
       <template v-if="!collapsed">
         <span class="language-label">{{ localeName }}</span>
-        <ChevronUp class="icon-sm chevron" :class="{ 'chevron-open': isDropdownOpen }" aria-hidden="true" />
+        <ChevronUp class="icon-sm chevron" :class="{ 'chevron-open': isOpen }" aria-hidden="true" />
       </template>
     </button>
-    <div v-if="isDropdownOpen" id="language-popover" class="popover">
+
+    <div
+      v-show="isOpen"
+      id="language-popover"
+      class="popover"
+      role="group"
+      :aria-label="t('language.selectLanguage')"
+    >
       <button
         v-for="locale in availableLocales"
         :key="locale"
         type="button"
         class="popover-item"
         :class="{ active: currentLocale === locale }"
-        :aria-pressed="currentLocale === locale"
+        :lang="locale"
+        :aria-current="currentLocale === locale ? 'true' : undefined"
         @click="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
@@ -35,76 +48,34 @@
 </template>
 
 <script setup>
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import { Globe, ChevronUp, Check } from '@lucide/vue'
 import { useI18n } from '../composables/useI18n'
+import { usePopover } from '../composables/usePopover'
 
 defineProps({
   collapsed: { type: Boolean, default: false }
 })
 
-const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
+const { t, currentLocale, setLocale, availableLocales, localeName } = useI18n()
 
-const isDropdownOpen = ref(false)
-const root = ref(null)
-const trigger = ref(null)
+const rootRef = ref(null)
+const triggerRef = ref(null)
+const { isOpen, toggle, close, onKeydown, onFocusout } = usePopover(rootRef, triggerRef)
 
+// Each language is named in its own language (endonym), so it stays
+// recognisable whatever the current UI language is.
 const languageNames = {
   en: 'English',
   ja: '日本語'
 }
 
-const getLanguageName = (locale) => {
-  return languageNames[locale] || locale
-}
-
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value
-}
-
-const close = (returnFocus) => {
-  isDropdownOpen.value = false
-  if (returnFocus && trigger.value) trigger.value.focus()
-}
+const getLanguageName = (locale) => languageNames[locale] || locale
 
 const selectLanguage = (locale) => {
   setLocale(locale)
-  close(true)
+  close({ returnFocus: true })
 }
-
-const onDocumentClick = (event) => {
-  if (root.value && !root.value.contains(event.target)) isDropdownOpen.value = false
-}
-
-// Tabbing out of the switcher closes the popover. A null relatedTarget is a click
-// elsewhere (handled by onDocumentClick) or a Safari click that doesn't move focus.
-const onFocusOut = (event) => {
-  if (isDropdownOpen.value && root.value && event.relatedTarget && !root.value.contains(event.relatedTarget)) {
-    isDropdownOpen.value = false
-  }
-}
-
-const onKeydown = (event) => {
-  if (event.key === 'Escape') {
-    event.stopPropagation()
-    close(true)
-  }
-}
-
-watch(isDropdownOpen, (open) => {
-  if (open) {
-    document.addEventListener('click', onDocumentClick)
-    document.addEventListener('keydown', onKeydown)
-  } else {
-    document.removeEventListener('click', onDocumentClick)
-    document.removeEventListener('keydown', onKeydown)
-  }
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', onDocumentClick)
-  document.removeEventListener('keydown', onKeydown)
-})
 </script>
 
 <style scoped>

@@ -144,7 +144,8 @@
   --slider-value-width: 110px;    /* budget readout beside the slider */
 
   /* Reports */
-  --chart-height-trend: 200px;    /* monthly revenue trend plot; bar heights are % of it */
+  --chart-height-trend: 200px;    /* monthly revenue trend plot; keep equal to BAR_MAX_PX in views/Reports.vue */
+  --chart-min-width: 560px;       /* bar charts scroll inside their card below this width */
   --chart-column-max-width: 80px; /* max width of one trend column */
 
   /* Layout */

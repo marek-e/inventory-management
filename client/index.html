@@ -15,6 +15,8 @@
       var dark = p === 'dark' || (DARK_READY && p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     })();
+    // Match <html lang> to the saved UI language before first paint (App.vue keeps it in sync after).
+    try { document.documentElement.lang = localStorage.getItem('app-locale') === 'ja' ? 'ja' : 'en' } catch (e) {}
   </script>
 </head>
 <body>

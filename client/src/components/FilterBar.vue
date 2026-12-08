@@ -1,27 +1,22 @@
 <template>
-  <div v-if="visibleFilters.length" class="filters-bar">
+  <section
+    v-if="visibleFilters.length"
+    class="filters-bar"
+    :aria-label="t('filters.title')"
+  >
     <div class="filters-container">
       <div class="filters-grid">
-        <div v-if="visibleFilters.includes('period')" class="filter-group">
+        <div v-if="shows('period')" class="filter-group">
           <label for="filter-period">{{ t('filters.timePeriod') }}</label>
           <select id="filter-period" v-model="selectedPeriod" class="filter-select">
             <option value="all">{{ t('filters.allMonths') }}</option>
-            <option value="2025-01">{{ t('months.january') }}</option>
-            <option value="2025-02">{{ t('months.february') }}</option>
-            <option value="2025-03">{{ t('months.march') }}</option>
-            <option value="2025-04">{{ t('months.april') }}</option>
-            <option value="2025-05">{{ t('months.may') }}</option>
-            <option value="2025-06">{{ t('months.june') }}</option>
-            <option value="2025-07">{{ t('months.july') }}</option>
-            <option value="2025-08">{{ t('months.august') }}</option>
-            <option value="2025-09">{{ t('months.september') }}</option>
-            <option value="2025-10">{{ t('months.october') }}</option>
-            <option value="2025-11">{{ t('months.november') }}</option>
-            <option value="2025-12">{{ t('months.december') }}</option>
+            <option v-for="month in months" :key="month.value" :value="month.value">
+              {{ t(month.labelKey) }}
+            </option>
           </select>
         </div>
 
-        <div v-if="visibleFilters.includes('location')" class="filter-group">
+        <div v-if="shows('location')" class="filter-group">
           <label for="filter-location">{{ t('filters.location') }}</label>
           <select id="filter-location" v-model="selectedLocation" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -31,7 +26,7 @@
           </select>
         </div>
 
-        <div v-if="visibleFilters.includes('category')" class="filter-group">
+        <div v-if="shows('category')" class="filter-group">
           <label for="filter-category">{{ t('filters.category') }}</label>
           <select id="filter-category" v-model="selectedCategory" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -43,7 +38,7 @@
           </select>
         </div>
 
-        <div v-if="visibleFilters.includes('status')" class="filter-group">
+        <div v-if="shows('status')" class="filter-group">
           <label for="filter-status">{{ t('filters.orderStatus') }}</label>
           <select id="filter-status" v-model="selectedStatus" class="filter-select">
             <option value="all">{{ t('filters.all') }}</option>
@@ -56,25 +51,34 @@
       </div>
 
       <button
-        v-if="activeVisible"
         type="button"
         class="reset-filters-btn"
-        @click="resetFilters"
-        :title="t('filters.reset')"
+        :disabled="!hasVisibleActive"
         :aria-label="t('filters.reset')"
+        :title="t('filters.reset')"
+        @click="resetVisible"
       >
         <RotateCcw class="icon" aria-hidden="true" />
       </button>
     </div>
-  </div>
+  </section>
 </template>
 
 <script>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { RotateCcw } from '@lucide/vue'
-import { useFilters } from '../composables/useFilters'
+import { useFilters, FILTER_KEYS } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+
+const MONTH_KEYS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december'
+]
+const months = MONTH_KEYS.map((name, index) => ({
+  value: `2025-${String(index + 1).padStart(2, '0')}`,
+  labelKey: `months.${name}`
+}))
 
 export default {
   name: 'FilterBar',
@@ -86,34 +90,36 @@ export default {
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
+      isAnyActive,
       resetFilters
     } = useFilters()
 
     const { t } = useI18n()
 
-    // Visibility only: which filters this route reads, and whether any of them is set
-    const visibleFilters = computed(() => route.meta.filters || [])
-    const activeVisible = computed(() => {
-      const values = {
-        period: selectedPeriod.value,
-        location: selectedLocation.value,
-        category: selectedCategory.value,
-        status: selectedStatus.value
-      }
-      return visibleFilters.value.some((name) => values[name] !== 'all')
+    // Only the filters the current view reads (route meta.filters, see main.js).
+    const visibleFilters = computed(() => {
+      const list = route.meta && route.meta.filters
+      return Array.isArray(list) ? list.filter(key => FILTER_KEYS.includes(key)) : []
     })
+
+    const shows = (key) => visibleFilters.value.includes(key)
+
+    // Reset acts on what the user can see: a hidden filter that another page
+    // uses is left alone and stays visible on that page.
+    const hasVisibleActive = computed(() => isAnyActive(visibleFilters.value))
+    const resetVisible = () => resetFilters(visibleFilters.value)
 
     return {
       t,
+      months,
       selectedPeriod,
       selectedLocation,
       selectedCategory,
       selectedStatus,
-      hasActiveFilters,
-      resetFilters,
       visibleFilters,
-      activeVisible
+      shows,
+      hasVisibleActive,
+      resetVisible
     }
   }
 }
@@ -143,6 +149,7 @@ export default {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .filter-group label {
@@ -190,13 +197,45 @@ export default {
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-.reset-filters-btn:hover {
+.reset-filters-btn:hover:not(:disabled) {
   background: var(--color-surface-hover);
   color: var(--color-text);
+}
+
+.reset-filters-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .icon {
   width: var(--icon-size);
   height: var(--icon-size);
+}
+
+@media (max-width: 640px) {
+  .filters-container {
+    justify-content: flex-start;
+    align-items: flex-end;
+    width: 100%;
+  }
+
+  /* Two columns of stacked label + select; the reset button sits at the end. */
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .filter-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .filter-select {
+    width: 100%;
+  }
 }
 </style>

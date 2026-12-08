@@ -4,9 +4,13 @@ version = "1.0.0"
 description = "Factory Inventory Management System Demo"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.110.0",
-    "uvicorn>=0.24.0",
-    "pydantic>=2.5.0",
+    # Floors exclude releases with known advisories: starlette < 0.49.1
+    # (CVE-2024-47874, CVE-2025-54121, CVE-2025-62727); fastapi 0.120.1 is the first
+    # release that accepts that starlette.
+    "fastapi>=0.120.1",
+    "starlette>=0.49.1",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.7.0",
 ]
 
 [tool.uv]

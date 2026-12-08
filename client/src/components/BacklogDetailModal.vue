@@ -1,99 +1,79 @@
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="isOpen && backlogItem" class="modal-overlay" @click.self="close">
-        <div
-          ref="panelRef"
-          class="modal-container"
-          role="dialog"
-          aria-modal="true"
-          tabindex="-1"
-          aria-labelledby="backlog-modal-title"
-        >
-          <div class="modal-header">
-            <h3 id="backlog-modal-title" class="modal-title">Inventory Shortage Details</h3>
-            <button type="button" class="btn btn-ghost close-button" :aria-label="t('common.close')" @click="close">
-              <X class="icon" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="modal-body">
-            <div class="item-header">
-              <div class="icon-tile danger">
-                <CircleAlert class="tile-icon" aria-hidden="true" />
-              </div>
-              <div class="item-title-section">
-                <h4 class="item-name">{{ translateProductName(backlogItem.item_name) }}</h4>
-                <div class="item-sku">SKU: {{ backlogItem.item_sku }}</div>
-              </div>
-              <span class="badge" :class="backlogItem.priority">
-                {{ backlogItem.priority }} Priority
-              </span>
-            </div>
-
-            <div class="summary-grid">
-              <div class="summary-card danger">
-                <div class="summary-label">Shortage Amount</div>
-                <div class="summary-value">{{ shortage }} units</div>
-              </div>
-              <div class="summary-card warning">
-                <div class="summary-label">Days Delayed</div>
-                <div class="summary-value">{{ backlogItem.days_delayed }} days</div>
-              </div>
-            </div>
-
-            <div class="info-grid">
-              <div class="info-item">
-                <div class="info-label">Order ID</div>
-                <div class="info-value mono">{{ backlogItem.order_id }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Item SKU</div>
-                <div class="info-value mono">{{ backlogItem.item_sku }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Quantity Needed</div>
-                <div class="info-value">{{ backlogItem.quantity_needed }} units</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Quantity Available</div>
-                <div class="info-value">{{ backlogItem.quantity_available }} units</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Expected Date</div>
-                <div class="info-value">{{ formatDate(backlogItem.expected_date) }}</div>
-              </div>
-
-              <div class="info-item">
-                <div class="info-label">Status</div>
-                <div class="info-value">
-                  <span class="badge danger">Backordered</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button class="btn btn-secondary" @click="close">Close</button>
-          </div>
-        </div>
+  <BaseModal :open="isOpen && !!backlogItem" :title="t('modals.backlog.title')" @close="close">
+    <div class="item-header">
+      <div class="icon-tile danger" aria-hidden="true">
+        <CircleAlert class="tile-icon" aria-hidden="true" />
       </div>
-    </Transition>
-  </Teleport>
+      <div class="item-title-section">
+        <h3 class="item-name">{{ translateProductName(backlogItem.item_name) }}</h3>
+        <div class="item-sku">{{ t('modals.skuLabel', { sku: backlogItem.item_sku }) }}</div>
+      </div>
+      <span class="badge" :class="backlogItem.priority">
+        {{ t('modals.backlog.priorityBadge', { priority: translatePriority(backlogItem.priority) }) }}
+      </span>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card danger">
+        <div class="summary-label">{{ t('modals.backlog.shortageAmount') }}</div>
+        <div class="summary-value">{{ t('modals.units', { count: shortage }) }}</div>
+      </div>
+      <div class="summary-card warning">
+        <div class="summary-label">{{ t('modals.backlog.daysDelayed') }}</div>
+        <div class="summary-value">{{ t('modals.days', { count: backlogItem.days_delayed }) }}</div>
+      </div>
+    </div>
+
+    <dl class="info-grid">
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.backlog.orderId') }}</dt>
+        <dd class="info-value mono">{{ backlogItem.order_id }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.backlog.itemSku') }}</dt>
+        <dd class="info-value mono">{{ backlogItem.item_sku }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.backlog.quantityNeeded') }}</dt>
+        <dd class="info-value">{{ t('modals.units', { count: backlogItem.quantity_needed }) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.backlog.quantityAvailable') }}</dt>
+        <dd class="info-value">{{ t('modals.units', { count: backlogItem.quantity_available }) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.backlog.expectedDate') }}</dt>
+        <dd class="info-value">{{ formatDate(backlogItem.expected_date, currentLocale, DATE_LONG, t('common.notAvailable')) }}</dd>
+      </div>
+
+      <div class="info-item">
+        <dt class="info-label">{{ t('modals.status') }}</dt>
+        <dd class="info-value">
+          <span class="badge danger">{{ t('status.backordered') }}</span>
+        </dd>
+      </div>
+    </dl>
+
+    <template #footer>
+      <button type="button" class="btn btn-secondary" @click="close">{{ t('common.close') }}</button>
+    </template>
+  </BaseModal>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { CircleAlert, X } from '@lucide/vue'
+import { computed } from 'vue'
+import { CircleAlert } from '@lucide/vue'
+import BaseModal from './BaseModal.vue'
 import { useI18n } from '../composables/useI18n'
-import { useModalDismiss } from '../composables/useModalDismiss'
+import { formatDate } from '../utils/date'
 
-const { t, translateProductName } = useI18n()
-const panelRef = ref(null)
+const DATE_LONG = { year: 'numeric', month: 'long', day: 'numeric' }
+
+const { t, currentLocale, translateProductName } = useI18n()
 
 const props = defineProps({
   isOpen: {
@@ -110,99 +90,21 @@ const emit = defineEmits(['close'])
 
 const shortage = computed(() => {
   if (!props.backlogItem) return 0
-  return props.backlogItem.quantity_needed - props.backlogItem.quantity_available
+  return Math.max(props.backlogItem.quantity_needed - props.backlogItem.quantity_available, 0)
 })
+
+const translatePriority = (priority) => {
+  const key = `priority.${priority}`
+  const label = t(key)
+  return label === key ? priority : label
+}
 
 const close = () => {
   emit('close')
 }
-
-useModalDismiss(() => props.isOpen && !!props.backlogItem, close, panelRef)
-
-const formatDate = (dateString) => {
-  if (!dateString) return 'N/A'
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
 </script>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--color-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-modal);
-  padding: var(--space-4);
-}
-
-.modal-container {
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  max-width: var(--modal-width);
-  width: 100%;
-  max-height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  outline: none;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.modal-title {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  color: var(--color-text);
-}
-
-.close-button {
-  width: var(--control-height);
-  height: var(--control-height);
-  padding: 0;
-  flex-shrink: 0;
-}
-
-.icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-.modal-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-6);
-}
-
-.modal-footer {
-  padding: var(--space-4) var(--space-6);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
-
 .icon-tile {
   width: var(--icon-tile);
   height: var(--icon-tile);
@@ -240,6 +142,7 @@ const formatDate = (dateString) => {
 }
 
 .item-name {
+  overflow-wrap: anywhere;
   margin: 0 0 var(--space-1) 0;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
@@ -274,6 +177,8 @@ const formatDate = (dateString) => {
 }
 
 .info-value {
+  margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-base);
   color: var(--color-text);
   font-weight: var(--weight-medium);
@@ -324,24 +229,17 @@ const formatDate = (dateString) => {
   margin-top: var(--space-1);
 }
 
-/* Modal transition animations */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity var(--duration) var(--ease);
+.info-grid {
+  margin: 0;
 }
 
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
+.info-value.mono {
+  font-family: var(--font-mono);
 }
 
 @media (max-width: 640px) {
   .summary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.info-value.mono {
-  font-family: var(--font-mono);
 }
 </style>

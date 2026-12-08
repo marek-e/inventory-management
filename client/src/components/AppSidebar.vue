@@ -17,7 +17,7 @@
         </template>
       </div>
 
-      <nav class="nav" :aria-label="t('layout.mainNavigation')">
+      <nav class="nav" :aria-label="t('nav.mainLabel')">
         <RouterLink
           v-for="item in navRoutes"
           :key="item.path"
@@ -136,7 +136,7 @@ const onKeydown = (event) => {
   if (!isDrawer.value || !drawerOpen.value || modalIsOpen()) return
   if (event.key === 'Escape') {
     // An open footer popover takes Esc first; the next Esc closes the drawer
-    if (sidebar.value && sidebar.value.querySelector('.popover')) return
+    if (sidebar.value && [...sidebar.value.querySelectorAll('.popover')].some((el) => el.offsetParent !== null)) return
     event.preventDefault()
     closeDrawer(true)
     return

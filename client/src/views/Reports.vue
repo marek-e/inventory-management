@@ -2,35 +2,39 @@
   <div class="reports">
     <p class="page-subtitle">{{ t('reports.description') }}</p>
 
-    <div v-if="loading" class="loading">Loading reports...</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-if="loading" class="loading" role="status">{{ t('common.loading') }}</div>
+    <div v-else-if="error" class="error error-with-action" role="alert">
+      <span>{{ t(error.key, error.params) }}</span>
+      <button type="button" class="btn btn-secondary" @click="loadData">{{ t('common.retry') }}</button>
+    </div>
     <div v-else class="reports-content">
       <!-- Quarterly Performance -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Quarterly Performance</h3>
+          <h3 class="card-title">{{ t('reports.quarterly.title') }}</h3>
         </div>
         <div class="table-container">
           <table>
             <thead>
               <tr>
-                <th>Quarter</th>
-                <th class="num">Total Orders</th>
-                <th class="num">Total Revenue</th>
-                <th class="num">Avg Order Value</th>
-                <th class="num">Fulfillment Rate</th>
+                <th scope="col">{{ t('reports.quarterly.quarter') }}</th>
+                <th scope="col" class="num">{{ t('reports.quarterly.totalOrders') }}</th>
+                <th scope="col" class="num">{{ t('reports.quarterly.totalRevenue') }}</th>
+                <th scope="col" class="num">{{ t('reports.quarterly.avgOrderValue') }}</th>
+                <th scope="col" class="num">{{ t('reports.quarterly.fulfillmentRate') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(q, index) in quarterlyData" :key="index">
-                <td><strong>{{ q.quarter }}</strong></td>
-                <td class="num">{{ q.total_orders }}</td>
-                <td class="num">${{ formatNumber(q.total_revenue) }}</td>
-                <td class="num">${{ formatNumber(q.avg_order_value) }}</td>
+              <tr v-if="quarterlyRows.length === 0">
+                <td colspan="5" class="empty-cell">{{ t('common.noData') }}</td>
+              </tr>
+              <tr v-for="q in quarterlyRows" :key="q.quarter">
+                <th scope="row">{{ q.label }}</th>
+                <td class="num">{{ q.ordersText }}</td>
+                <td class="num">{{ q.revenueText }}</td>
+                <td class="num">{{ q.avgText }}</td>
                 <td class="num">
-                  <span :class="getFulfillmentClass(q.fulfillment_rate)">
-                    {{ q.fulfillment_rate }}%
-                  </span>
+                  <span :class="q.fulfillmentClass">{{ q.fulfillmentText }}</span>
                 </td>
               </tr>
             </tbody>
@@ -41,19 +45,21 @@
       <!-- Monthly Trends Chart -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Monthly Revenue Trend</h3>
+          <h3 class="card-title">{{ t('reports.monthlyTrend.title') }}</h3>
         </div>
-        <div class="chart-container">
-          <div class="bar-chart">
-            <div v-for="(month, index) in monthlyData" :key="index" class="bar-wrapper">
+        <div v-if="monthlyRows.length === 0" class="empty-state">{{ t('common.noData') }}</div>
+        <div v-else class="chart-container">
+          <div class="bar-chart" role="img" :aria-label="trendChartLabel">
+            <div v-for="month in monthlyRows" :key="month.month" class="bar-wrapper">
               <div class="bar-container">
                 <div
                   class="bar"
-                  :style="{ height: getBarHeight(month.revenue) / 2 + '%' }"
-                  :title="'$' + formatNumber(month.revenue)"
+                  :class="{ 'empty-bar': month.revenue <= 0 }"
+                  :style="{ height: month.barHeight + 'px' }"
+                  :title="month.barTitle"
                 ></div>
               </div>
-              <div class="bar-label">{{ formatMonth(month.month) }}</div>
+              <div class="bar-label">{{ month.label }}</div>
             </div>
           </div>
         </div>
@@ -62,36 +68,29 @@
       <!-- Month-over-Month Comparison -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Month-over-Month Analysis</h3>
+          <h3 class="card-title">{{ t('reports.monthOverMonth.title') }}</h3>
         </div>
         <div class="table-container">
           <table>
             <thead>
               <tr>
-                <th>Month</th>
-                <th class="num">Orders</th>
-                <th class="num">Revenue</th>
-                <th class="num">Change</th>
-                <th class="num">Growth Rate</th>
+                <th scope="col">{{ t('reports.monthOverMonth.month') }}</th>
+                <th scope="col" class="num">{{ t('reports.monthOverMonth.orders') }}</th>
+                <th scope="col" class="num">{{ t('reports.monthOverMonth.revenue') }}</th>
+                <th scope="col" class="num">{{ t('reports.monthOverMonth.change') }}</th>
+                <th scope="col" class="num">{{ t('reports.monthOverMonth.growthRate') }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(month, index) in monthlyData" :key="index">
-                <td><strong>{{ formatMonth(month.month) }}</strong></td>
-                <td class="num">{{ month.order_count }}</td>
-                <td class="num">${{ formatNumber(month.revenue) }}</td>
-                <td class="num">
-                  <span v-if="index > 0" :class="getChangeClass(month.revenue, monthlyData[index - 1].revenue)">
-                    {{ getChangeValue(month.revenue, monthlyData[index - 1].revenue) }}
-                  </span>
-                  <span v-else>-</span>
-                </td>
-                <td class="num">
-                  <span v-if="index > 0" :class="getChangeClass(month.revenue, monthlyData[index - 1].revenue)">
-                    {{ getGrowthRate(month.revenue, monthlyData[index - 1].revenue) }}
-                  </span>
-                  <span v-else>-</span>
-                </td>
+              <tr v-if="monthlyRows.length === 0">
+                <td colspan="5" class="empty-cell">{{ t('common.noData') }}</td>
+              </tr>
+              <tr v-for="month in monthlyRows" :key="month.month">
+                <th scope="row">{{ month.label }}</th>
+                <td class="num">{{ month.ordersText }}</td>
+                <td class="num">{{ month.revenueText }}</td>
+                <td class="num"><span :class="month.changeClass">{{ month.changeText }}</span></td>
+                <td class="num"><span :class="month.changeClass">{{ month.growthText }}</span></td>
               </tr>
             </tbody>
           </table>
@@ -101,20 +100,20 @@
       <!-- Summary Stats -->
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Total Revenue (YTD)</div>
-          <div class="stat-value">${{ formatNumber(totalRevenue) }}</div>
+          <div class="stat-label">{{ t('reports.summary.totalRevenue') }}</div>
+          <div class="stat-value">{{ money(summaryStats.totalRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Avg Monthly Revenue</div>
-          <div class="stat-value">${{ formatNumber(avgMonthlyRevenue) }}</div>
+          <div class="stat-label">{{ t('reports.summary.avgMonthlyRevenue') }}</div>
+          <div class="stat-value">{{ money(summaryStats.avgMonthlyRevenue) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Total Orders (YTD)</div>
-          <div class="stat-value">{{ totalOrders }}</div>
+          <div class="stat-label">{{ t('reports.summary.totalOrders') }}</div>
+          <div class="stat-value">{{ formatInteger(summaryStats.totalOrders) }}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Best Performing Quarter</div>
-          <div class="stat-value">{{ bestQuarter }}</div>
+          <div class="stat-label">{{ t('reports.summary.bestQuarter') }}</div>
+          <div class="stat-value">{{ summaryStats.bestQuarter || t('common.notAvailable') }}</div>
         </div>
       </div>
     </div>
@@ -122,185 +121,186 @@
 </template>
 
 <script>
-import axios from 'axios'
+import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { api, describeApiError, isAbortError } from '../api'
+import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
+import { formatDate } from '../utils/date'
+
+const BAR_MAX_PX = 200
+const MONTH_YEAR = { year: 'numeric', month: 'short' }
+const NUMBER_LOCALES = { en: 'en-US', ja: 'ja-JP' }
+const QUARTER_PATTERN = /^Q(\d)-(\d{4})$/
 
 export default {
   name: 'Reports',
   setup() {
-    const { t } = useI18n()
-    return { t }
-  },
-  data() {
-    return {
-      loading: true,
-      error: null,
-      quarterlyData: [],
-      monthlyData: [],
-      totalRevenue: 0,
-      avgMonthlyRevenue: 0,
-      totalOrders: 0,
-      bestQuarter: ''
+    const { t, currentLocale, currentCurrency } = useI18n()
+    // Reports honours all four global filters; the server filters /api/reports/*.
+    const {
+      selectedPeriod,
+      selectedLocation,
+      selectedCategory,
+      selectedStatus,
+      getCurrentFilters
+    } = useFilters()
+
+    const loading = ref(true)
+    const error = ref(null)
+    const quarterlyData = shallowRef([])
+    const monthlyData = shallowRef([])
+
+    const money = (usd) => formatCurrency(usd, currentCurrency.value)
+
+    const integerFormatter = computed(() => new Intl.NumberFormat(NUMBER_LOCALES[currentLocale.value] || 'en-US'))
+    const formatInteger = (value) => integerFormatter.value.format(Number(value) || 0)
+
+    // "Q1-2025" from the API becomes "Q1 2025" / "2025年 第1四半期".
+    const quarterLabel = (quarter) => {
+      const match = QUARTER_PATTERN.exec(quarter || '')
+      return match ? t('reports.quarterLabel', { quarter: match[1], year: match[2] }) : quarter
     }
-  },
-  mounted() {
-    this.loadData()
-  },
-  methods: {
-    async loadData() {
+
+    // "2025-03" -> "Mar 2025" / "2025年3月"
+    const monthLabel = (month) => formatDate(`${month}-01`, currentLocale.value, MONTH_YEAR, month)
+
+    const toNumber = (value) => {
+      const num = Number(value)
+      return Number.isFinite(num) ? num : 0
+    }
+
+    const fulfillmentClass = (rate) => {
+      const num = toNumber(rate)
+      if (num >= 90) return 'badge success'
+      if (num >= 75) return 'badge warning'
+      return 'badge danger'
+    }
+
+    const formatRate = (rate) => {
+      const num = Number(rate)
+      return rate != null && Number.isFinite(num) ? `${num.toFixed(1)}%` : t('common.notAvailable')
+    }
+
+    const quarterlyRows = computed(() => quarterlyData.value.map(q => ({
+      quarter: q.quarter,
+      label: quarterLabel(q.quarter),
+      ordersText: formatInteger(q.total_orders),
+      revenueText: money(q.total_revenue),
+      avgText: money(q.avg_order_value),
+      fulfillmentText: formatRate(q.fulfillment_rate),
+      fulfillmentClass: fulfillmentClass(q.fulfillment_rate)
+    })))
+
+    // Chronological order regardless of API order; rows without a month are dropped.
+    const sortedMonthly = computed(() => monthlyData.value
+      .filter(m => m && typeof m.month === 'string')
+      .slice()
+      .sort((a, b) => a.month.localeCompare(b.month)))
+
+    const maxRevenue = computed(() => Math.max(0, ...sortedMonthly.value.map(m => toNumber(m.revenue))))
+
+    const monthlyRows = computed(() => sortedMonthly.value.map((m, index) => {
+      const revenue = toNumber(m.revenue)
+      const previous = index > 0 ? toNumber(sortedMonthly.value[index - 1].revenue) : null
+      const label = monthLabel(m.month)
+      const revenueText = money(revenue)
+
+      let changeText = t('common.notAvailable')
+      let growthText = t('common.notAvailable')
+      let changeClass = ''
+      if (previous !== null) {
+        const change = revenue - previous
+        changeText = change > 0 ? `+${money(change)}` : money(change)
+        changeClass = change > 0 ? 'positive-change' : change < 0 ? 'negative-change' : ''
+        if (previous !== 0) {
+          const rate = (change / previous) * 100
+          growthText = `${rate > 0 ? '+' : ''}${rate.toFixed(1)}%`
+        }
+      }
+
+      return {
+        month: m.month,
+        label,
+        revenue,
+        ordersText: formatInteger(m.order_count),
+        revenueText,
+        barHeight: maxRevenue.value > 0 ? (Math.max(0, revenue) / maxRevenue.value) * BAR_MAX_PX : 0,
+        barTitle: `${label}: ${revenueText}`,
+        changeText,
+        growthText,
+        changeClass
+      }
+    }))
+
+    const trendChartLabel = computed(() => t('reports.monthlyTrend.chartLabel', {
+      summary: monthlyRows.value.map(m => m.barTitle).join('; ')
+    }))
+
+    const summaryStats = computed(() => {
+      let totalRevenue = 0
+      let totalOrders = 0
+      for (const m of sortedMonthly.value) {
+        totalRevenue += toNumber(m.revenue)
+        totalOrders += toNumber(m.order_count)
+      }
+      // Quarters with no revenue (e.g. filtered out entirely) never count as "best".
+      let best = null
+      for (const q of quarterlyData.value) {
+        const revenue = toNumber(q.total_revenue)
+        if (revenue > 0 && (!best || revenue > toNumber(best.total_revenue))) best = q
+      }
+      const monthCount = sortedMonthly.value.length
+      return {
+        totalRevenue,
+        avgMonthlyRevenue: monthCount > 0 ? totalRevenue / monthCount : 0,
+        totalOrders,
+        bestQuarter: best ? quarterLabel(best.quarter) : ''
+      }
+    })
+
+    let controller = null
+
+    const loadData = async () => {
+      controller?.abort()
+      controller = new AbortController()
+      const { signal } = controller
+      loading.value = true
+      error.value = null
       try {
-        this.loading = true
-
-        // Fetch quarterly data
-        const quarterlyResponse = await axios.get('http://localhost:8001/api/reports/quarterly')
-        this.quarterlyData = quarterlyResponse.data
-
-        // Fetch monthly data
-        const monthlyResponse = await axios.get('http://localhost:8001/api/reports/monthly-trends')
-        this.monthlyData = monthlyResponse.data
-
-        // Calculate summary stats
-        this.calculateSummaryStats()
-
+        const filters = getCurrentFilters()
+        const [quarterly, monthly] = await Promise.all([
+          api.getQuarterlyReports(filters, { signal }),
+          api.getMonthlyTrends(filters, { signal })
+        ])
+        quarterlyData.value = Array.isArray(quarterly) ? quarterly : []
+        monthlyData.value = Array.isArray(monthly) ? monthly : []
       } catch (err) {
+        if (isAbortError(err)) return
         console.error('Error loading reports:', err)
-        this.error = 'Failed to load reports: ' + err.message
+        error.value = describeApiError(err)
       } finally {
-        this.loading = false
+        if (!signal.aborted) loading.value = false
       }
-    },
+    }
 
-    calculateSummaryStats() {
-      // Calculate total revenue
-      var total = 0
-      for (var i = 0; i < this.monthlyData.length; i++) {
-        total = total + this.monthlyData[i].revenue
-      }
-      this.totalRevenue = total
+    // A newer load aborts the in-flight one, so responses never arrive out of order.
+    watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => loadData())
 
-      // Calculate average monthly revenue
-      if (this.monthlyData.length > 0) {
-        this.avgMonthlyRevenue = total / this.monthlyData.length
-      } else {
-        this.avgMonthlyRevenue = 0
-      }
+    onMounted(loadData)
+    onBeforeUnmount(() => controller?.abort())
 
-      // Calculate total orders
-      var orders = 0
-      for (var i = 0; i < this.monthlyData.length; i++) {
-        orders = orders + this.monthlyData[i].order_count
-      }
-      this.totalOrders = orders
-
-      // Find best quarter
-      var bestQ = ''
-      var bestRevenue = 0
-      for (var i = 0; i < this.quarterlyData.length; i++) {
-        if (this.quarterlyData[i].total_revenue > bestRevenue) {
-          bestRevenue = this.quarterlyData[i].total_revenue
-          bestQ = this.quarterlyData[i].quarter
-        }
-      }
-      this.bestQuarter = bestQ
-    },
-
-    formatNumber(num) {
-      // Format number with commas
-      var str = num.toString()
-      var parts = str.split('.')
-      var intPart = parts[0]
-      var decPart = parts.length > 1 ? parts[1] : '00'
-
-      var formatted = ''
-      var count = 0
-      for (var i = intPart.length - 1; i >= 0; i--) {
-        if (count > 0 && count % 3 === 0) {
-          formatted = ',' + formatted
-        }
-        formatted = intPart[i] + formatted
-        count++
-      }
-
-      if (decPart.length === 1) {
-        decPart = decPart + '0'
-      }
-      if (decPart.length > 2) {
-        decPart = decPart.substring(0, 2)
-      }
-
-      return formatted + '.' + decPart
-    },
-
-    formatMonth(monthStr) {
-      // Convert YYYY-MM to readable format
-      var parts = monthStr.split('-')
-      var year = parts[0]
-      var month = parts[1]
-
-      var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-      var monthIndex = parseInt(month) - 1
-
-      return monthNames[monthIndex] + ' ' + year
-    },
-
-    getBarHeight(revenue) {
-      // Calculate bar height (max height 200px)
-      var maxRevenue = 0
-      for (var i = 0; i < this.monthlyData.length; i++) {
-        if (this.monthlyData[i].revenue > maxRevenue) {
-          maxRevenue = this.monthlyData[i].revenue
-        }
-      }
-
-      if (maxRevenue === 0) {
-        return 0
-      }
-
-      var height = (revenue / maxRevenue) * 200
-      return height
-    },
-
-    getFulfillmentClass(rate) {
-      if (rate >= 90) {
-        return 'badge success'
-      } else if (rate >= 75) {
-        return 'badge warning'
-      } else {
-        return 'badge danger'
-      }
-    },
-
-    getChangeValue(current, previous) {
-      var change = current - previous
-      if (change > 0) {
-        return '+$' + this.formatNumber(change)
-      } else if (change < 0) {
-        return '-$' + this.formatNumber(Math.abs(change))
-      } else {
-        return '$0.00'
-      }
-    },
-
-    getChangeClass(current, previous) {
-      var change = current - previous
-      if (change > 0) {
-        return 'positive-change'
-      } else if (change < 0) {
-        return 'negative-change'
-      } else {
-        return ''
-      }
-    },
-
-    getGrowthRate(current, previous) {
-      if (previous === 0) {
-        return 'N/A'
-      }
-
-      var rate = ((current - previous) / previous) * 100
-      var sign = rate > 0 ? '+' : ''
-
-      return sign + rate.toFixed(1) + '%'
+    return {
+      t,
+      loading,
+      error,
+      loadData,
+      money,
+      formatInteger,
+      quarterlyRows,
+      monthlyRows,
+      trendChartLabel,
+      summaryStats
     }
   }
 }
@@ -325,9 +325,43 @@ export default {
   margin-bottom: 0;
 }
 
+.error-with-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.error-with-action .btn {
+  flex-shrink: 0;
+}
+
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* Row headers are the first cell, so they read as data rather than uppercase column heads */
+tbody th[scope='row'] {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.empty-cell,
+.empty-state {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.empty-state {
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--text-base);
 }
 
 .chart-container {
@@ -340,6 +374,7 @@ export default {
   align-items: flex-end;
   justify-content: space-around;
   gap: var(--space-2);
+  min-width: var(--chart-min-width);
 }
 
 .bar-wrapper {
@@ -362,11 +397,18 @@ export default {
   width: 100%;
   background: var(--chart-1);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  transition: background-color var(--duration-fast) var(--ease);
+  transition: height var(--duration) var(--ease), background-color var(--duration-fast) var(--ease);
 }
 
 .bar:hover {
   background: var(--color-accent-hover);
+}
+
+/* Zero-revenue months stay visible as a thin neutral bar */
+.bar.empty-bar,
+.bar.empty-bar:hover {
+  min-height: var(--space-1);
+  background: var(--color-border-strong);
 }
 
 .bar-label {

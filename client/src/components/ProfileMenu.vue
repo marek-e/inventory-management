@@ -1,15 +1,20 @@
 <template>
-  <div ref="root" class="profile-menu" @focusout="onFocusOut">
+  <div
+    ref="rootRef"
+    class="profile-menu"
+    @keydown="onKeydown"
+    @focusout="onFocusout"
+  >
     <button
-      ref="trigger"
+      ref="triggerRef"
       type="button"
       class="profile-button"
       :class="{ collapsed }"
-      :aria-expanded="isDropdownOpen"
+      :aria-expanded="isOpen ? 'true' : 'false'"
       aria-controls="profile-popover"
-      :aria-label="collapsed ? currentUser.name : undefined"
+      :aria-label="t('profile.buttonLabel', { name: currentUser.name })"
       :title="collapsed ? currentUser.name : undefined"
-      @click="toggleDropdown"
+      @click="toggle"
     >
       <span class="avatar" aria-hidden="true">{{ getInitials(currentUser.name) }}</span>
       <template v-if="!collapsed">
@@ -17,20 +22,38 @@
         <ChevronsUpDown class="icon-sm chevron" aria-hidden="true" />
       </template>
     </button>
-    <div v-if="isDropdownOpen" id="profile-popover" class="popover">
+
+    <div
+      v-show="isOpen"
+      id="profile-popover"
+      class="popover"
+      role="group"
+      :aria-label="t('profile.menuLabel')"
+    >
       <div class="popover-header">
-        <div class="user-name">{{ currentUser.name }}</div>
-        <div class="user-email">{{ currentUser.email }}</div>
+        <div class="avatar-large" aria-hidden="true">
+          {{ getInitials(currentUser.name) }}
+        </div>
+        <div class="user-info">
+          <div class="user-name">{{ currentUser.name }}</div>
+          <div class="user-email">{{ currentUser.email }}</div>
+        </div>
       </div>
+
       <button type="button" class="popover-item" @click="showProfileDetails">
         <User class="icon-sm" aria-hidden="true" />
         {{ t('profile.profileDetails') }}
       </button>
+
       <button type="button" class="popover-item" @click="showTasks">
         <ListTodo class="icon-sm" aria-hidden="true" />
         {{ t('profile.myTasks') }}
-        <span v-if="pendingTaskCount > 0" class="task-badge">{{ pendingTaskCount }}</span>
+        <span v-if="pendingTaskCount > 0" class="task-badge">
+          <span aria-hidden="true">{{ pendingTaskCount }}</span>
+          <span class="sr-only">{{ t('profile.pendingTasks', { count: pendingTaskCount }) }}</span>
+        </span>
       </button>
+
       <button type="button" class="popover-item logout" @click="handleLogout">
         <LogOut class="icon-sm" aria-hidden="true" />
         {{ t('profile.logout') }}
@@ -40,83 +63,48 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { ChevronsUpDown, User, ListTodo, LogOut } from '@lucide/vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
+import { usePopover } from '../composables/usePopover'
 
-defineProps({
+const props = defineProps({
+  // Tasks shown in the badge; App.vue passes the merged mock + API list.
+  tasks: {
+    type: Array,
+    default: null
+  },
   collapsed: { type: Boolean, default: false }
 })
+const emit = defineEmits(['show-profile-details', 'show-tasks'])
 
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
 
-const isDropdownOpen = ref(false)
-const root = ref(null)
-const trigger = ref(null)
-
-const emit = defineEmits(['show-profile-details', 'show-tasks'])
+const rootRef = ref(null)
+const triggerRef = ref(null)
+const { isOpen, toggle, close, onKeydown, onFocusout } = usePopover(rootRef, triggerRef)
 
 const pendingTaskCount = computed(() => {
-  return currentUser.value.tasks.filter(task => task.status === 'pending').length
+  const list = props.tasks || currentUser.value.tasks
+  return list.filter(task => task.status === 'pending').length
 })
 
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value
-}
-
-const close = (returnFocus) => {
-  isDropdownOpen.value = false
-  if (returnFocus && trigger.value) trigger.value.focus()
-}
-
-const onDocumentClick = (event) => {
-  if (root.value && !root.value.contains(event.target)) isDropdownOpen.value = false
-}
-
-// Tabbing out of the switcher closes the popover. A null relatedTarget is a click
-// elsewhere (handled by onDocumentClick) or a Safari click that doesn't move focus.
-const onFocusOut = (event) => {
-  if (isDropdownOpen.value && root.value && event.relatedTarget && !root.value.contains(event.relatedTarget)) {
-    isDropdownOpen.value = false
-  }
-}
-
-const onKeydown = (event) => {
-  if (event.key === 'Escape') {
-    event.stopPropagation()
-    close(true)
-  }
-}
-
-watch(isDropdownOpen, (open) => {
-  if (open) {
-    document.addEventListener('click', onDocumentClick)
-    document.addEventListener('keydown', onKeydown)
-  } else {
-    document.removeEventListener('click', onDocumentClick)
-    document.removeEventListener('keydown', onKeydown)
-  }
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', onDocumentClick)
-  document.removeEventListener('keydown', onKeydown)
-})
-
+// Close the popover and put focus on the trigger before opening a modal, so
+// the modal returns focus to a button that is still on the page.
 const showProfileDetails = () => {
-  close(false)
+  close({ returnFocus: true })
   emit('show-profile-details')
 }
 
 const showTasks = () => {
-  close(false)
+  close({ returnFocus: true })
   emit('show-tasks')
 }
 
 const handleLogout = () => {
-  close(false)
+  close({ returnFocus: true })
   logout()
 }
 </script>
@@ -201,9 +189,31 @@ const handleLogout = () => {
 }
 
 .popover-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--color-border);
   margin-bottom: var(--space-1);
+}
+
+.avatar-large {
+  width: var(--avatar-lg);
+  height: var(--avatar-lg);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
 }
 
 .user-name {
@@ -258,7 +268,6 @@ const handleLogout = () => {
   font-weight: var(--weight-medium);
   padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-full);
-  min-width: var(--space-5);
   text-align: center;
 }
 </style>
